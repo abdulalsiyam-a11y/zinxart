@@ -1,0 +1,6 @@
+{
+  "name": "VaultStudio",
+  "description": "A clean workspace hub featuring curated Android APK packages and ready-to-use AI prompts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

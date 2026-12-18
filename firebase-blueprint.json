@@ -1,0 +1,674 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global application settings, theme, branding, motion preferences, announcement bar, social links, and WhatsApp support configuration managed by admins.",
+      "type": "object",
+      "properties": {
+        "appName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Brand name displayed in the top bar and footer."
+        },
+        "footerText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Footer message text."
+        },
+        "defaultMode": {
+          "type": "string",
+          "enum": ["apk", "prompt"],
+          "description": "Default active tab on load."
+        },
+        "apkTabLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Label for the first mode option."
+        },
+        "promptTabLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Label for the second mode option."
+        },
+        "themePreset": {
+          "type": "string",
+          "enum": ["cobalt", "emerald", "violet", "amber", "rose"],
+          "description": "Primary accent palette across the app."
+        },
+        "surfaceMode": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Surface theme mode."
+        },
+        "motionLevel": {
+          "type": "string",
+          "enum": ["calm", "gentle", "lively"],
+          "description": "Ambient floating and tap bounce animation intensity."
+        },
+        "showSearch": {
+          "type": "boolean",
+          "description": "Whether search input is visible."
+        },
+        "showFilters": {
+          "type": "boolean",
+          "description": "Whether category filter tabs are visible."
+        },
+        "showStatsStrip": {
+          "type": "boolean",
+          "description": "Whether compact count strip is visible."
+        },
+        "allowPublicApkUpload": {
+          "type": "boolean",
+          "description": "Whether visitors see the inline APK upload bar or only in Admin Panel."
+        },
+        "premiumWhatsappNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "description": "WhatsApp number for premium unlock inquiries and support."
+        },
+        "premiumNoticeText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Bengali/English instruction shown on premium items."
+        },
+        "announcementEnabled": {
+          "type": "boolean",
+          "description": "Whether announcement marquee bar is visible."
+        },
+        "announcementText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280,
+          "description": "Marquee announcement banner text."
+        },
+        "announcementColor": {
+          "type": "string",
+          "enum": ["cobalt", "emerald", "violet", "amber", "rose", "teal"],
+          "description": "Announcement bar accent color."
+        },
+        "announcementLinkUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320,
+          "description": "Optional HTTP(S) link on the announcement banner."
+        },
+        "telegramUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320,
+          "description": "Optional Telegram channel/group URL."
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320,
+          "description": "Optional YouTube channel URL."
+        },
+        "facebookUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320,
+          "description": "Optional Facebook page URL."
+        },
+        "whatsappSupportEnabled": {
+          "type": "boolean",
+          "description": "Whether floating WhatsApp support button is visible."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when configuration was updated."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who updated the config."
+        }
+      },
+      "required": [
+        "appName",
+        "footerText",
+        "defaultMode",
+        "apkTabLabel",
+        "promptTabLabel",
+        "themePreset",
+        "surfaceMode",
+        "motionLevel",
+        "showSearch",
+        "showFilters",
+        "showStatsStrip",
+        "allowPublicApkUpload",
+        "premiumWhatsappNumber",
+        "premiumNoticeText",
+        "announcementEnabled",
+        "announcementText",
+        "announcementColor",
+        "announcementLinkUrl",
+        "telegramUrl",
+        "youtubeUrl",
+        "facebookUrl",
+        "whatsappSupportEnabled",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "ApkPackage": {
+      "title": "ApkPackage",
+      "description": "An Android APK item with screenshots, guide, tutorial link, features, and public download URL (masked when isPremium is true).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the Android app."
+        },
+        "packageName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9._-]+$",
+          "description": "Android application package identifier."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Version string."
+        },
+        "sizeMb": {
+          "type": "number",
+          "description": "APK file size in megabytes."
+        },
+        "minAndroid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Minimum supported Android version."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Utilities", "Media", "Productivity", "Tools", "Games"],
+          "description": "Category label."
+        },
+        "folderId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "Optional parent folder ID."
+        },
+        "colorTheme": {
+          "type": "string",
+          "enum": ["cobalt", "emerald", "violet", "amber", "rose", "teal"],
+          "description": "Row color theme."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Short app summary."
+        },
+        "changelog": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Release notes."
+        },
+        "whatsInside": {
+          "type": "array",
+          "description": "Bounded list of features and contents inside the APK (max 12 items)."
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Bounded list of screenshot URLs (max 4 items)."
+        },
+        "guideText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500,
+          "description": "Optional install/usage guide."
+        },
+        "tutorialUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional external video tutorial URL."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Direct download path or URL (empty on public doc when isPremium is true)."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "APK filename."
+        },
+        "downloadsCount": {
+          "type": "number",
+          "description": "Total download counter."
+        },
+        "likesCount": {
+          "type": "number",
+          "description": "Total like counter."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the APK is visible to public visitors."
+        },
+        "isPremium": {
+          "type": "boolean",
+          "description": "Whether the APK download is locked behind WhatsApp premium order."
+        },
+        "isPinned": {
+          "type": "boolean",
+          "description": "Whether the APK is pinned at the top."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ordering priority managed by Admin."
+        },
+        "updatedAtLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "description": "Human-friendly update label."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "packageName",
+        "version",
+        "sizeMb",
+        "minAndroid",
+        "category",
+        "folderId",
+        "colorTheme",
+        "summary",
+        "changelog",
+        "whatsInside",
+        "screenshots",
+        "guideText",
+        "tutorialUrl",
+        "downloadUrl",
+        "fileName",
+        "downloadsCount",
+        "likesCount",
+        "isPublished",
+        "isPremium",
+        "isPinned",
+        "sortOrder",
+        "updatedAtLabel",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApkSecret": {
+      "title": "ApkSecret",
+      "description": "Admin-only private download URL for premium APK items.",
+      "type": "object",
+      "properties": {
+        "downloadUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Protected download URL for premium APK."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of creator."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["downloadUrl", "ownerId", "updatedAt"]
+    },
+    "PromptTemplate": {
+      "title": "PromptTemplate",
+      "description": "Structured AI prompt card with optional screenshots, usage guide, and tutorial link.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Prompt title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Writing", "Coding", "Design", "Marketing"],
+          "description": "Prompt category."
+        },
+        "folderId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "Optional parent folder ID."
+        },
+        "modelTarget": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Target use case or model."
+        },
+        "colorTheme": {
+          "type": "string",
+          "enum": ["cobalt", "emerald", "violet", "amber", "rose", "teal"],
+          "description": "Card color accent."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Short description."
+        },
+        "promptText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000,
+          "description": "Full prompt body (masked when isPremium is true)."
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Bounded list of preview screenshot URLs (max 4 items)."
+        },
+        "guideText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500,
+          "description": "Optional usage guide."
+        },
+        "tutorialUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional external video tutorial URL."
+        },
+        "copiesCount": {
+          "type": "number",
+          "description": "Total copy/download count."
+        },
+        "likesCount": {
+          "type": "number",
+          "description": "Total like count."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the prompt is visible publicly."
+        },
+        "isPremium": {
+          "type": "boolean",
+          "description": "Whether the prompt is locked behind WhatsApp premium order."
+        },
+        "isPinned": {
+          "type": "boolean",
+          "description": "Whether the prompt is pinned at the top."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "updatedAtLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "description": "Human-friendly update label."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "folderId",
+        "modelTarget",
+        "colorTheme",
+        "summary",
+        "promptText",
+        "screenshots",
+        "guideText",
+        "tutorialUrl",
+        "copiesCount",
+        "likesCount",
+        "isPublished",
+        "isPremium",
+        "isPinned",
+        "sortOrder",
+        "updatedAtLabel",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromptSecret": {
+      "title": "PromptSecret",
+      "description": "Admin-only private prompt text for premium prompt items.",
+      "type": "object",
+      "properties": {
+        "promptText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000,
+          "description": "Protected prompt body for premium prompt."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of creator."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["promptText", "ownerId", "updatedAt"]
+    },
+    "Folder": {
+      "title": "Folder",
+      "description": "Organizational folder for grouping APKs or Prompts.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Folder display name."
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["apk", "prompt"],
+          "description": "Workspace mode where this folder belongs."
+        },
+        "colorTheme": {
+          "type": "string",
+          "enum": ["cobalt", "emerald", "violet", "amber", "rose", "teal"],
+          "description": "Folder accent theme."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional short folder description."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["name", "scope", "colorTheme", "description", "sortOrder", "ownerId", "createdAt", "updatedAt"]
+    },
+    "UserRequest": {
+      "title": "UserRequest",
+      "description": "Visitor request or feedback submitted to admins.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["apk", "prompt", "feedback"],
+          "description": "Request type."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Request title."
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800,
+          "description": "Request details."
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional contact info (PII restricted to admins only)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "done"],
+          "description": "Moderation status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["kind", "title", "details", "contact", "status", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin profile keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Admin email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Admin display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"],
+          "description": "Admin privilege tier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Global site configuration document (`main`)."
+    },
+    "/folders/{folderId}": {
+      "schema": { "$ref": "#/entities/Folder" },
+      "description": "Custom folders for APKs and Prompts managed by Admin."
+    },
+    "/apks/{apkId}": {
+      "schema": { "$ref": "#/entities/ApkPackage" },
+      "description": "Uploaded and curated APK packages."
+    },
+    "/apkSecrets/{apkId}": {
+      "schema": { "$ref": "#/entities/ApkSecret" },
+      "description": "Admin-only download URLs for premium APK items."
+    },
+    "/prompts/{promptId}": {
+      "schema": { "$ref": "#/entities/PromptTemplate" },
+      "description": "Curated and custom prompt templates."
+    },
+    "/promptSecrets/{promptId}": {
+      "schema": { "$ref": "#/entities/PromptSecret" },
+      "description": "Admin-only prompt bodies for premium prompt items."
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/UserRequest" },
+      "description": "Visitor APK/Prompt requests and feedback (readable and manageable by Admins only)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Explicit admin allowlist documents."
+    }
+  }
+}

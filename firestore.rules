@@ -1,0 +1,400 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'abdulalsiyam@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprints
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+        'appName', 'footerText', 'defaultMode', 'apkTabLabel', 'promptTabLabel',
+        'themePreset', 'surfaceMode', 'motionLevel', 'showSearch',
+        'showFilters', 'showStatsStrip', 'allowPublicApkUpload',
+        'premiumWhatsappNumber', 'premiumNoticeText',
+        'announcementEnabled', 'announcementText', 'announcementColor', 'announcementLinkUrl',
+        'telegramUrl', 'youtubeUrl', 'facebookUrl', 'whatsappSupportEnabled',
+        'updatedAt', 'updatedBy'
+      ]) &&
+      data.keys().hasOnly([
+        'appName', 'footerText', 'defaultMode', 'apkTabLabel', 'promptTabLabel',
+        'themePreset', 'surfaceMode', 'motionLevel', 'showSearch',
+        'showFilters', 'showStatsStrip', 'allowPublicApkUpload',
+        'premiumWhatsappNumber', 'premiumNoticeText',
+        'announcementEnabled', 'announcementText', 'announcementColor', 'announcementLinkUrl',
+        'telegramUrl', 'youtubeUrl', 'facebookUrl', 'whatsappSupportEnabled',
+        'updatedAt', 'updatedBy'
+      ]) &&
+      data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 60 &&
+      data.footerText is string && data.footerText.size() <= 160 &&
+      data.defaultMode in ['apk', 'prompt'] &&
+      data.apkTabLabel is string && data.apkTabLabel.size() >= 1 && data.apkTabLabel.size() <= 24 &&
+      data.promptTabLabel is string && data.promptTabLabel.size() >= 1 && data.promptTabLabel.size() <= 24 &&
+      data.themePreset in ['cobalt', 'emerald', 'violet', 'amber', 'rose'] &&
+      data.surfaceMode in ['light', 'dark'] &&
+      data.motionLevel in ['calm', 'gentle', 'lively'] &&
+      data.showSearch is bool &&
+      data.showFilters is bool &&
+      data.showStatsStrip is bool &&
+      data.allowPublicApkUpload is bool &&
+      data.premiumWhatsappNumber is string && data.premiumWhatsappNumber.size() <= 32 &&
+      data.premiumNoticeText is string && data.premiumNoticeText.size() <= 240 &&
+      data.announcementEnabled is bool &&
+      data.announcementText is string && data.announcementText.size() <= 280 &&
+      data.announcementColor in ['cobalt', 'emerald', 'violet', 'amber', 'rose', 'teal'] &&
+      data.announcementLinkUrl is string && data.announcementLinkUrl.size() <= 320 &&
+      data.telegramUrl is string && data.telegramUrl.size() <= 320 &&
+      data.youtubeUrl is string && data.youtubeUrl.size() <= 320 &&
+      data.facebookUrl is string && data.facebookUrl.size() <= 320 &&
+      data.whatsappSupportEnabled is bool &&
+      data.updatedAt is timestamp &&
+      data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidWhatsInsideList(items) {
+      return items is list &&
+        items.size() <= 12 &&
+        (items.size() == 0 || (items[0] is string && items[0].size() >= 1 && items[0].size() <= 160));
+    }
+
+    function isValidScreenshotsList(items) {
+      return items is list &&
+        items.size() <= 4 &&
+        (items.size() == 0 || (items[0] is string && items[0].size() >= 1 && items[0].size() <= 500));
+    }
+
+    function isValidFolder(data) {
+      return data.keys().hasAll([
+        'name', 'scope', 'colorTheme', 'description', 'sortOrder', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'scope', 'colorTheme', 'description', 'sortOrder', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+      data.scope in ['apk', 'prompt'] &&
+      data.colorTheme in ['cobalt', 'emerald', 'violet', 'amber', 'rose', 'teal'] &&
+      data.description is string && data.description.size() <= 200 &&
+      data.sortOrder is number &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidApkPackage(data) {
+      return data.keys().hasAll([
+        'name', 'packageName', 'version', 'sizeMb', 'minAndroid', 'category',
+        'folderId', 'colorTheme', 'summary', 'changelog', 'whatsInside', 'screenshots',
+        'guideText', 'tutorialUrl', 'downloadUrl', 'fileName', 'downloadsCount',
+        'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
+        'updatedAtLabel', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'packageName', 'version', 'sizeMb', 'minAndroid', 'category',
+        'folderId', 'colorTheme', 'summary', 'changelog', 'whatsInside', 'screenshots',
+        'guideText', 'tutorialUrl', 'downloadUrl', 'fileName', 'downloadsCount',
+        'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
+        'updatedAtLabel', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+      data.packageName is string && data.packageName.size() >= 3 && data.packageName.size() <= 120 &&
+      data.packageName.matches('^[a-zA-Z0-9._\\-]+$') &&
+      data.version is string && data.version.size() >= 1 && data.version.size() <= 32 &&
+      data.sizeMb is number && data.sizeMb >= 0 && data.sizeMb <= 2048 &&
+      data.minAndroid is string && data.minAndroid.size() >= 1 && data.minAndroid.size() <= 40 &&
+      data.category in ['Utilities', 'Media', 'Productivity', 'Tools', 'Games'] &&
+      data.folderId is string && data.folderId.size() <= 128 &&
+      data.colorTheme in ['cobalt', 'emerald', 'violet', 'amber', 'rose', 'teal'] &&
+      data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300 &&
+      data.changelog is string && data.changelog.size() <= 1000 &&
+      isValidWhatsInsideList(data.whatsInside) &&
+      isValidScreenshotsList(data.screenshots) &&
+      data.guideText is string && data.guideText.size() <= 1500 &&
+      data.tutorialUrl is string && data.tutorialUrl.size() <= 500 &&
+      data.downloadUrl is string && data.downloadUrl.size() <= 500 &&
+      data.fileName is string && data.fileName.size() <= 160 &&
+      data.downloadsCount is number && data.downloadsCount >= 0 &&
+      data.likesCount is number && data.likesCount >= 0 &&
+      data.isPublished is bool &&
+      data.isPremium is bool &&
+      data.isPinned is bool &&
+      data.sortOrder is number &&
+      data.updatedAtLabel is string && data.updatedAtLabel.size() <= 32 &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidApkSecret(data) {
+      return data.keys().hasAll(['downloadUrl', 'ownerId', 'updatedAt']) &&
+        data.keys().hasOnly(['downloadUrl', 'ownerId', 'updatedAt']) &&
+        data.downloadUrl is string && data.downloadUrl.size() <= 500 &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPromptTemplate(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'folderId', 'modelTarget', 'colorTheme', 'summary',
+        'promptText', 'screenshots', 'guideText', 'tutorialUrl', 'copiesCount',
+        'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
+        'updatedAtLabel', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'category', 'folderId', 'modelTarget', 'colorTheme', 'summary',
+        'promptText', 'screenshots', 'guideText', 'tutorialUrl', 'copiesCount',
+        'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
+        'updatedAtLabel', 'ownerId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+      data.category in ['Writing', 'Coding', 'Design', 'Marketing'] &&
+      data.folderId is string && data.folderId.size() <= 128 &&
+      data.modelTarget is string && data.modelTarget.size() >= 1 && data.modelTarget.size() <= 40 &&
+      data.colorTheme in ['cobalt', 'emerald', 'violet', 'amber', 'rose', 'teal'] &&
+      data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300 &&
+      data.promptText is string && data.promptText.size() >= 1 && data.promptText.size() <= 12000 &&
+      isValidScreenshotsList(data.screenshots) &&
+      data.guideText is string && data.guideText.size() <= 1500 &&
+      data.tutorialUrl is string && data.tutorialUrl.size() <= 500 &&
+      data.copiesCount is number && data.copiesCount >= 0 &&
+      data.likesCount is number && data.likesCount >= 0 &&
+      data.isPublished is bool &&
+      data.isPremium is bool &&
+      data.isPinned is bool &&
+      data.sortOrder is number &&
+      data.updatedAtLabel is string && data.updatedAtLabel.size() <= 32 &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPromptSecret(data) {
+      return data.keys().hasAll(['promptText', 'ownerId', 'updatedAt']) &&
+        data.keys().hasOnly(['promptText', 'ownerId', 'updatedAt']) &&
+        data.promptText is string && data.promptText.size() >= 1 && data.promptText.size() <= 12000 &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserRequest(data) {
+      return data.keys().hasAll(['kind', 'title', 'details', 'contact', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['kind', 'title', 'details', 'contact', 'status', 'createdAt', 'updatedAt']) &&
+        data.kind in ['apk', 'prompt', 'feedback'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.details is string && data.details.size() >= 1 && data.details.size() <= 800 &&
+        data.contact is string && data.contact.size() <= 80 &&
+        data.status in ['pending', 'done'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.role in ['owner', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    // Site Config Collection
+    match /siteConfig/{configId} {
+      allow get: if configId == 'main';
+      allow list: if false;
+      allow create: if configId == 'main' &&
+        isAdmin() &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if configId == 'main' &&
+        isAdmin() &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'appName', 'footerText', 'defaultMode', 'apkTabLabel', 'promptTabLabel',
+          'themePreset', 'surfaceMode', 'motionLevel', 'showSearch',
+          'showFilters', 'showStatsStrip', 'allowPublicApkUpload',
+          'premiumWhatsappNumber', 'premiumNoticeText',
+          'announcementEnabled', 'announcementText', 'announcementColor', 'announcementLinkUrl',
+          'telegramUrl', 'youtubeUrl', 'facebookUrl', 'whatsappSupportEnabled',
+          'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    // Folders Collection
+    match /folders/{folderId} {
+      allow get: if isValidId(folderId);
+      allow list: if existing().scope in ['apk', 'prompt'];
+      allow create: if isValidId(folderId) &&
+        isAdmin() &&
+        isValidFolder(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(folderId) &&
+        isAdmin() &&
+        isValidFolder(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'scope', 'colorTheme', 'description', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(folderId) && isAdmin();
+    }
+
+    // APK Packages Collection
+    match /apks/{apkId} {
+      allow get: if isValidId(apkId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isValidId(apkId) &&
+        isAdmin() &&
+        isValidApkPackage(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(apkId) &&
+        isAdmin() &&
+        isValidApkPackage(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'packageName', 'version', 'sizeMb', 'minAndroid', 'category',
+          'folderId', 'colorTheme', 'summary', 'changelog', 'whatsInside', 'screenshots',
+          'guideText', 'tutorialUrl', 'downloadUrl', 'fileName', 'downloadsCount',
+          'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
+          'updatedAtLabel', 'updatedAt'
+        ]);
+      allow delete: if isValidId(apkId) && isAdmin();
+    }
+
+    // Admin-only Premium APK Download Secrets
+    match /apkSecrets/{apkId} {
+      allow get: if isValidId(apkId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(apkId) &&
+        isAdmin() &&
+        isValidApkSecret(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(apkId) &&
+        isAdmin() &&
+        isValidApkSecret(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['downloadUrl', 'updatedAt']);
+      allow delete: if isValidId(apkId) && isAdmin();
+    }
+
+    // Prompt Templates Collection
+    match /prompts/{promptId} {
+      allow get: if isValidId(promptId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isValidId(promptId) &&
+        isAdmin() &&
+        isValidPromptTemplate(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(promptId) &&
+        isAdmin() &&
+        isValidPromptTemplate(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'folderId', 'modelTarget', 'colorTheme', 'summary',
+          'promptText', 'screenshots', 'guideText', 'tutorialUrl', 'copiesCount',
+          'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
+          'updatedAtLabel', 'updatedAt'
+        ]);
+      allow delete: if isValidId(promptId) && isAdmin();
+    }
+
+    // Admin-only Premium Prompt Body Secrets
+    match /promptSecrets/{promptId} {
+      allow get: if isValidId(promptId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(promptId) &&
+        isAdmin() &&
+        isValidPromptSecret(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(promptId) &&
+        isAdmin() &&
+        isValidPromptSecret(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['promptText', 'updatedAt']);
+      allow delete: if isValidId(promptId) && isAdmin();
+    }
+
+    // Visitor Requests Collection (PII isolated to Admins)
+    match /requests/{requestId} {
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(requestId) &&
+        isVerifiedUser() &&
+        isValidUserRequest(incoming()) &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId) &&
+        isAdmin() &&
+        isValidUserRequest(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // Admins Collection
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) &&
+        isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(adminId) &&
+        isAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role']);
+      allow delete: if isValidId(adminId) && isAdmin() && adminId != request.auth.uid;
+    }
+  }
+}
