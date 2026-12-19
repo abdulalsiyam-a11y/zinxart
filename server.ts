@@ -633,9 +633,30 @@ async function startServer() {
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: process.env.DISABLE_HMR === 'true' ? false : { server: httpServer },
+        hmr: false,
+        ws: false,
       },
       appType: 'spa',
+    });
+    // Vite 8 still emits /@vite/client WebSocket connect logic even with hmr:false & ws:false.
+    // Keep all Vite client exports (updateStyle/removeStyle/createHotContext) while skipping the socket.
+    app.get('/@vite/client', async (_req, res, next) => {
+      try {
+        const result = await vite.transformRequest('/@vite/client');
+        if (!result?.code) {
+          next();
+          return;
+        }
+        const patched = result.code
+          .replace('await wsTransport.connect(handlers);', 'return;')
+          .replace('await wsTransport.disconnect();', 'return;')
+          .replace('wsTransport.send(data);', 'return;');
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.send(patched);
+      } catch (err) {
+        next(err);
+      }
     });
     app.use(vite.middlewares);
   }

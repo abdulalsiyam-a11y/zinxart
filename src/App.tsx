@@ -11,7 +11,7 @@ import { RequestModal } from './components/RequestModal';
 import { TopBar } from './components/TopBar';
 import { TopModeSwitcher } from './components/TopModeSwitcher';
 import { WorkspaceSection } from './components/WorkspaceSection';
-import { auth, googleProvider } from './firebase';
+import { auth, formatFirebaseAuthError, googleProvider } from './firebase';
 import {
   checkIsFirebaseAdmin,
   clearFirestoreTarget,
@@ -265,7 +265,12 @@ export default function App() {
   );
 
   const handleSignInGoogle = async () => {
-    const result = await signInWithPopup(auth, googleProvider);
+    let result;
+    try {
+      result = await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      throw new Error(formatFirebaseAuthError(error));
+    }
     const isAdmin = await checkIsFirebaseAdmin(result.user);
     setFirebaseUser(result.user);
     setIsAdminAuthenticated(isAdmin);
@@ -403,7 +408,11 @@ export default function App() {
     contact: string;
   }) => {
     if (!auth.currentUser?.emailVerified) {
-      await signInWithPopup(auth, googleProvider);
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (error) {
+        throw new Error(formatFirebaseAuthError(error));
+      }
     }
     await createRequestInFirestore(payload);
     notify(strings.requestSuccessTitle);
