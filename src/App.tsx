@@ -316,9 +316,9 @@ export default function App() {
     setConfig(saved);
   };
 
-  const handleSaveFolder = async (folder: FolderItem) => {
+  const handleSaveFolder = async (folder: FolderItem, isNew = false) => {
     const uid = requireVerifiedUid();
-    const saved = await saveFolderToFirestore(folder, uid);
+    const saved = await saveFolderToFirestore(folder, uid, isNew);
     setFolders((prev) =>
       prev.some((f) => f.id === saved.id) ? prev.map((f) => (f.id === saved.id ? saved : f)) : [...prev, saved]
     );
@@ -334,9 +334,9 @@ export default function App() {
     if (selectedPromptFolderId === folder.id) setSelectedPromptFolderId('all');
   };
 
-  const handleSaveApk = async (item: ApkItem) => {
+  const handleSaveApk = async (item: ApkItem, isNew = false) => {
     const uid = requireVerifiedUid();
-    const saved = await saveApkToFirestore(item, uid);
+    const saved = await saveApkToFirestore(item, uid, isNew);
     setApks((prev) =>
       prev.some((a) => a.id === saved.id) ? prev.map((a) => (a.id === saved.id ? saved : a)) : [saved, ...prev]
     );
@@ -350,9 +350,9 @@ export default function App() {
     if (selectedApk?.id === item.id) setSelectedApk(null);
   };
 
-  const handleSavePrompt = async (item: PromptItem) => {
+  const handleSavePrompt = async (item: PromptItem, isNew = false) => {
     const uid = requireVerifiedUid();
-    const saved = await savePromptToFirestore(item, uid);
+    const saved = await savePromptToFirestore(item, uid, isNew);
     setPrompts((prev) =>
       prev.some((p) => p.id === saved.id) ? prev.map((p) => (p.id === saved.id ? saved : p)) : [saved, ...prev]
     );
@@ -568,7 +568,8 @@ export default function App() {
                   createdAt: Date.now(),
                   updatedAtLabel: 'Just now',
                 },
-                uid
+                uid,
+                true
               );
 
               setApks((prev) =>
@@ -596,12 +597,15 @@ export default function App() {
             );
           }
         } else {
-          let errMsg = 'Upload failed.';
+          let errMsg =
+            xhr.status === 404 || xhr.status === 405
+              ? 'Direct .apk file upload is unavailable on static hosting (Vercel). Upload your .apk to Google Drive, MediaFire, or GitHub Releases, then add it using Custom Download URL below.'
+              : `Upload failed (HTTP ${xhr.status}).`;
           try {
             const errJson = JSON.parse(xhr.responseText);
             if (errJson.error) errMsg = errJson.error;
           } catch {
-            // Keep default message
+            // Keep clear fallback message for non-JSON responses
           }
           setUploadQueue((prev) =>
             prev.map((row) =>

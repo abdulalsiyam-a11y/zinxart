@@ -277,7 +277,7 @@ service cloud.firestore {
 
     // APK Packages Collection
     match /apks/{apkId} {
-      allow get: if isValidId(apkId) && (existing().isPublished == true || isAdmin());
+      allow get: if isValidId(apkId) && (isAdmin() || (resource != null && existing().isPublished == true));
       allow list: if existing().isPublished == true || isAdmin();
       allow create: if isValidId(apkId) &&
         isAdmin() &&
@@ -321,7 +321,7 @@ service cloud.firestore {
 
     // Prompt Templates Collection
     match /prompts/{promptId} {
-      allow get: if isValidId(promptId) && (existing().isPublished == true || isAdmin());
+      allow get: if isValidId(promptId) && (isAdmin() || (resource != null && existing().isPublished == true));
       allow list: if existing().isPublished == true || isAdmin();
       allow create: if isValidId(promptId) &&
         isAdmin() &&

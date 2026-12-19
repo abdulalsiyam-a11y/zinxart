@@ -539,7 +539,8 @@ export async function saveSiteConfigToFirestore(next: SiteConfig, uid: string): 
 
 export async function saveFolderToFirestore(
   folder: FolderItem,
-  uid: string
+  uid: string,
+  isNew?: boolean
 ): Promise<FolderItem> {
   const id = sanitizeFirestoreId(folder.id, 'folder');
   const name = folder.name.trim().slice(0, 60);
@@ -556,28 +557,37 @@ export async function saveFolderToFirestore(
 
   const path = `folders/${id}`;
   const ref = doc(db, 'folders', id);
+  const createPayload = {
+    name: clean.name,
+    scope: clean.scope,
+    colorTheme: clean.colorTheme,
+    description: clean.description,
+    sortOrder: clean.sortOrder,
+    ownerId: uid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  const updatePayload = {
+    name: clean.name,
+    scope: clean.scope,
+    colorTheme: clean.colorTheme,
+    description: clean.description,
+    sortOrder: clean.sortOrder,
+    updatedAt: serverTimestamp(),
+  };
+
   try {
-    const existingSnap = await getDoc(ref);
-    if (existingSnap.exists()) {
-      await updateDoc(ref, {
-        name: clean.name,
-        scope: clean.scope,
-        colorTheme: clean.colorTheme,
-        description: clean.description,
-        sortOrder: clean.sortOrder,
-        updatedAt: serverTimestamp(),
-      });
+    if (isNew === true) {
+      await setDoc(ref, createPayload);
+    } else if (isNew === false) {
+      await updateDoc(ref, updatePayload);
     } else {
-      await setDoc(ref, {
-        name: clean.name,
-        scope: clean.scope,
-        colorTheme: clean.colorTheme,
-        description: clean.description,
-        sortOrder: clean.sortOrder,
-        ownerId: uid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      const existingSnap = await getDoc(ref);
+      if (existingSnap.exists()) {
+        await updateDoc(ref, updatePayload);
+      } else {
+        await setDoc(ref, createPayload);
+      }
     }
     return clean;
   } catch (error) {
@@ -608,13 +618,20 @@ export async function deleteFolderFromFirestore(folderId: string): Promise<void>
   }
 }
 
-export async function saveApkToFirestore(item: ApkItem, uid: string): Promise<ApkItem> {
+export async function saveApkToFirestore(
+  item: ApkItem,
+  uid: string,
+  isNew?: boolean
+): Promise<ApkItem> {
   const id = sanitizeFirestoreId(item.id, 'apk');
   const name = item.name.trim().slice(0, 80);
   const summary = item.summary.trim().slice(0, 300);
-  const rawUrl = (item.downloadUrl || '').trim().slice(0, 500);
+  let rawUrl = (item.downloadUrl || '').trim().slice(0, 500);
+  if (rawUrl && !rawUrl.startsWith('/') && !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawUrl)) {
+    rawUrl = `https://${rawUrl}`;
+  }
   if (!name || !summary) throw new Error('APK name and summary are required.');
-  if (!isSafeDownloadUrl(rawUrl)) throw new Error('Download URL uses an unsupported scheme.');
+  if (!isSafeDownloadUrl(rawUrl)) throw new Error('Download URL must start with https://, http://, or /api/apks/download/.');
 
   const pkg = (item.packageName || '').trim().replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 120);
   const cat = VALID_APK_CATEGORIES.has(item.category) ? item.category : 'Utilities';
@@ -688,32 +705,50 @@ export async function saveApkToFirestore(item: ApkItem, uid: string): Promise<Ap
   const secretRef = doc(db, 'apkSecrets', id);
 
   try {
-    const existingSnap = await getDoc(ref);
-    if (existingSnap.exists()) {
-      await updateDoc(ref, publicFields);
-    } else {
+    if (isNew === true) {
       await setDoc(ref, {
         ...publicFields,
         ownerId: uid,
         createdAt: serverTimestamp(),
       });
+    } else if (isNew === false) {
+      await updateDoc(ref, publicFields);
+    } else {
+      const existingSnap = await getDoc(ref);
+      if (existingSnap.exists()) {
+        await updateDoc(ref, publicFields);
+      } else {
+        await setDoc(ref, {
+          ...publicFields,
+          ownerId: uid,
+          createdAt: serverTimestamp(),
+        });
+      }
     }
 
     if (isPremium) {
-      const secretSnap = await getDoc(secretRef);
-      if (secretSnap.exists()) {
-        await updateDoc(secretRef, {
-          downloadUrl: clean.downloadUrl,
-          updatedAt: serverTimestamp(),
-        });
-      } else {
+      if (isNew === true) {
         await setDoc(secretRef, {
           downloadUrl: clean.downloadUrl,
           ownerId: uid,
           updatedAt: serverTimestamp(),
         });
+      } else {
+        const secretSnap = await getDoc(secretRef);
+        if (secretSnap.exists()) {
+          await updateDoc(secretRef, {
+            downloadUrl: clean.downloadUrl,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await setDoc(secretRef, {
+            downloadUrl: clean.downloadUrl,
+            ownerId: uid,
+            updatedAt: serverTimestamp(),
+          });
+        }
       }
-    } else {
+    } else if (isNew !== true) {
       const secretSnap = await getDoc(secretRef);
       if (secretSnap.exists()) {
         await deleteDoc(secretRef);
@@ -740,7 +775,11 @@ export async function deleteApkFromFirestore(apkId: string): Promise<void> {
   }
 }
 
-export async function savePromptToFirestore(item: PromptItem, uid: string): Promise<PromptItem> {
+export async function savePromptToFirestore(
+  item: PromptItem,
+  uid: string,
+  isNew?: boolean
+): Promise<PromptItem> {
   const id = sanitizeFirestoreId(item.id, 'prompt');
   const title = item.title.trim().slice(0, 100);
   const summary = item.summary.trim().slice(0, 300);
@@ -802,32 +841,50 @@ export async function savePromptToFirestore(item: PromptItem, uid: string): Prom
   const secretRef = doc(db, 'promptSecrets', id);
 
   try {
-    const existingSnap = await getDoc(ref);
-    if (existingSnap.exists()) {
-      await updateDoc(ref, publicFields);
-    } else {
+    if (isNew === true) {
       await setDoc(ref, {
         ...publicFields,
         ownerId: uid,
         createdAt: serverTimestamp(),
       });
+    } else if (isNew === false) {
+      await updateDoc(ref, publicFields);
+    } else {
+      const existingSnap = await getDoc(ref);
+      if (existingSnap.exists()) {
+        await updateDoc(ref, publicFields);
+      } else {
+        await setDoc(ref, {
+          ...publicFields,
+          ownerId: uid,
+          createdAt: serverTimestamp(),
+        });
+      }
     }
 
     if (isPremium) {
-      const secretSnap = await getDoc(secretRef);
-      if (secretSnap.exists()) {
-        await updateDoc(secretRef, {
-          promptText: clean.promptText,
-          updatedAt: serverTimestamp(),
-        });
-      } else {
+      if (isNew === true) {
         await setDoc(secretRef, {
           promptText: clean.promptText,
           ownerId: uid,
           updatedAt: serverTimestamp(),
         });
+      } else {
+        const secretSnap = await getDoc(secretRef);
+        if (secretSnap.exists()) {
+          await updateDoc(secretRef, {
+            promptText: clean.promptText,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await setDoc(secretRef, {
+            promptText: clean.promptText,
+            ownerId: uid,
+            updatedAt: serverTimestamp(),
+          });
+        }
       }
-    } else {
+    } else if (isNew !== true) {
       const secretSnap = await getDoc(secretRef);
       if (secretSnap.exists()) {
         await deleteDoc(secretRef);

@@ -224,12 +224,27 @@ export function AdminPanel({
     }, 3000);
   };
 
+  const formatAdminError = (err: unknown, fallback: string): string => {
+    const raw = err instanceof Error ? err.message : String(err || '');
+    if (!raw) return fallback;
+    try {
+      const parsed = JSON.parse(raw) as { error?: string; operationType?: string; path?: string };
+      if (parsed && typeof parsed.error === 'string') {
+        const cleanErr = parsed.error;
+        if (cleanErr.toLowerCase().includes('permission')) {
+          return `Permission denied (${parsed.path || 'Firestore'}). Make sure you are signed in with the Admin Google account.`;
+        }
+        return parsed.path ? `${cleanErr} (${parsed.path})` : cleanErr;
+      }
+    } catch {
+      // Not JSON; return readable error string directly
+    }
+    return raw;
+  };
+
   const showError = (msg: string) => {
     setStatusMessage('');
     setErrorMessage(msg);
-    window.setTimeout(() => {
-      setErrorMessage((prev) => (prev === msg ? '' : prev));
-    }, 4000);
   };
 
   const handleGoogleSignInClick = async () => {
@@ -380,8 +395,15 @@ export function AdminPanel({
           headers: { Authorization: `Bearer ${token}` },
           body: formData,
         });
-        const data = (await res.json()) as { url?: string; error?: string };
+        const contentType = res.headers.get('content-type') || '';
+        const isJson = contentType.includes('application/json');
+        const data = isJson ? ((await res.json()) as { url?: string; error?: string }) : {};
         if (!res.ok || !data.url) {
+          if (res.status === 404 || res.status === 405 || !isJson) {
+            throw new Error(
+              'Direct image upload is unavailable on static hosting (Vercel). Paste an https:// image link (ImgBB, Postimages, GitHub) and click Add URL.'
+            );
+          }
           throw new Error(data.error || 'Screenshot upload failed.');
         }
         uploadedUrls.push(data.url);
@@ -394,7 +416,7 @@ export function AdminPanel({
       }
       showToast('Screenshot uploaded.');
     } catch (err) {
-      showError(err instanceof Error ? err.message : 'Screenshot upload failed.');
+      showError(formatAdminError(err, 'Screenshot upload failed.'));
     } finally {
       setIsUploadingMedia(false);
     }
@@ -437,7 +459,7 @@ export function AdminPanel({
       });
       showToast('Site configuration updated for all users.');
     } catch (err) {
-      showError(err instanceof Error ? err.message : 'Failed to save configuration.');
+      showError(formatAdminError(err, 'Failed to save configuration.'));
     } finally {
       setIsSaving(false);
     }
@@ -463,7 +485,7 @@ export function AdminPanel({
       resetFolderForm();
       showToast(editingFolderId ? 'Folder updated.' : 'Folder created.');
     } catch (err) {
-      showError(err instanceof Error ? err.message : 'Failed to save folder.');
+      showError(formatAdminError(err, 'Failed to save folder.'));
     } finally {
       setIsSaving(false);
     }
@@ -516,7 +538,7 @@ export function AdminPanel({
       resetApkForm();
       showToast(editingApkId ? 'APK updated for all users.' : 'APK published.');
     } catch (err) {
-      showError(err instanceof Error ? err.message : 'Failed to save APK.');
+      showError(formatAdminError(err, 'Failed to save APK.'));
     } finally {
       setIsSaving(false);
     }
@@ -557,7 +579,7 @@ export function AdminPanel({
       resetPromptForm();
       showToast(editingPromptId ? 'Prompt updated for all users.' : 'Prompt published.');
     } catch (err) {
-      showError(err instanceof Error ? err.message : 'Failed to save prompt.');
+      showError(formatAdminError(err, 'Failed to save prompt.'));
     } finally {
       setIsSaving(false);
     }
@@ -573,7 +595,7 @@ export function AdminPanel({
       if (target === 'folders' || target === 'all') resetFolderForm();
       showToast('Deleted selected items for all users.');
     } catch (err) {
-      showError(err instanceof Error ? err.message : 'Failed to delete items.');
+      showError(formatAdminError(err, 'Failed to delete items.'));
     } finally {
       setIsSaving(false);
     }
@@ -799,10 +821,24 @@ export function AdminPanel({
                   <span className="text-shimmer-zinx">{statusMessage}</span>
                 </span>
               )}
-              {errorMessage && (
-                <span className="text-xs font-semibold text-rose-400">{errorMessage}</span>
-              )}
             </div>
+
+            {errorMessage && (
+              <div
+                role="alert"
+                className="flex items-start justify-between gap-3 border-b border-rose-500/35 bg-rose-950/60 px-6 py-2.5 text-xs font-medium text-rose-200"
+              >
+                <span className="break-words">{errorMessage}</span>
+                <button
+                  type="button"
+                  onClick={() => setErrorMessage('')}
+                  aria-label="Dismiss error"
+                  className="cursor-pointer shrink-0 rounded-md p-0.5 text-rose-300 hover:bg-rose-900/60 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
 
             <div className="flex-1 overflow-y-auto p-6">
               {activeTab === 'site' && (
@@ -1748,7 +1784,9 @@ export function AdminPanel({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void onSaveApk({ ...apk, isPinned: !apk.isPinned }, false)
+                                  void onSaveApk({ ...apk, isPinned: !apk.isPinned }, false).catch(
+                                    (err) => showError(formatAdminError(err, 'Failed to update APK.'))
+                                  )
                                 }
                                 aria-label={apk.isPinned ? `Unpin ${apk.name}` : `Pin ${apk.name}`}
                                 className={`cursor-pointer rounded-lg border p-2 text-xs ${
@@ -1762,7 +1800,9 @@ export function AdminPanel({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void onSaveApk({ ...apk, isPremium: !apk.isPremium }, false)
+                                  void onSaveApk({ ...apk, isPremium: !apk.isPremium }, false).catch(
+                                    (err) => showError(formatAdminError(err, 'Failed to update APK.'))
+                                  )
                                 }
                                 aria-label={apk.isPremium ? `Remove Premium from ${apk.name}` : `Mark ${apk.name} Premium`}
                                 className={`cursor-pointer rounded-lg border p-2 text-xs ${
@@ -1776,7 +1816,9 @@ export function AdminPanel({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void onSaveApk({ ...apk, isPublished: !apk.isPublished }, false)
+                                  void onSaveApk({ ...apk, isPublished: !apk.isPublished }, false).catch(
+                                    (err) => showError(formatAdminError(err, 'Failed to update APK.'))
+                                  )
                                 }
                                 aria-label={apk.isPublished ? `Hide ${apk.name}` : `Publish ${apk.name}`}
                                 className="cursor-pointer rounded-lg border border-white/12 bg-[#1A1D24] p-2 text-xs text-white hover:bg-[#242834]"
@@ -2132,7 +2174,9 @@ export function AdminPanel({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void onSavePrompt({ ...p, isPinned: !p.isPinned }, false)
+                                  void onSavePrompt({ ...p, isPinned: !p.isPinned }, false).catch(
+                                    (err) => showError(formatAdminError(err, 'Failed to update prompt.'))
+                                  )
                                 }
                                 aria-label={p.isPinned ? `Unpin ${p.title}` : `Pin ${p.title}`}
                                 className={`cursor-pointer rounded-lg border p-2 text-xs ${
@@ -2146,7 +2190,9 @@ export function AdminPanel({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void onSavePrompt({ ...p, isPremium: !p.isPremium }, false)
+                                  void onSavePrompt({ ...p, isPremium: !p.isPremium }, false).catch(
+                                    (err) => showError(formatAdminError(err, 'Failed to update prompt.'))
+                                  )
                                 }
                                 aria-label={p.isPremium ? `Remove Premium from ${p.title}` : `Mark ${p.title} Premium`}
                                 className={`cursor-pointer rounded-lg border p-2 text-xs ${
@@ -2160,7 +2206,9 @@ export function AdminPanel({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void onSavePrompt({ ...p, isPublished: !p.isPublished }, false)
+                                  void onSavePrompt({ ...p, isPublished: !p.isPublished }, false).catch(
+                                    (err) => showError(formatAdminError(err, 'Failed to update prompt.'))
+                                  )
                                 }
                                 aria-label={p.isPublished ? `Hide ${p.title}` : `Publish ${p.title}`}
                                 className="cursor-pointer rounded-lg border border-white/12 bg-[#1A1D24] p-2 text-xs text-white hover:bg-[#242834]"
