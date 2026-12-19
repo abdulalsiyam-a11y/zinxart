@@ -59,6 +59,8 @@ export default defineConfig(() => {
             /^\/uploads\//,
             /^\/robots\.txt$/i,
             /^\/sitemap\.xml$/i,
+            /^\/llms\.txt$/i,
+            /^\/BingSiteAuth\.xml$/i,
             /^\/google[a-z0-9]+\.html$/i,
           ],
           runtimeCaching: [

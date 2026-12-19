@@ -1,0 +1,24 @@
+# ZINXART
+
+> ZINXART (also known as ZINXXART) is a curated hub for Android APK packages, AI prompts, step-by-step install and usage guides, screenshots, and video tutorials.
+
+## Official Website
+- Home: https://zinxxart.vercel.app/
+- Sitemap: https://zinxxart.vercel.app/sitemap.xml
+- Robots: https://zinxxart.vercel.app/robots.txt
+
+## Key Features & Content
+- **Android APK Library**: Browse free and premium Android APK packages with version details, file sizes, screenshots, installation guides, and tutorial links.
+- **AI Prompt Library**: Ready-to-use free and premium AI prompts with previews, usage instructions, and quick copy support.
+- **Filtering & Sorting**: Filter items by category and sort by Featured (including pinned highlights), Newest, Most Popular, or Most Liked.
+- **Community & Support**: Direct WhatsApp support and manual ordering for premium packages, plus links to official social channels.
+- **Installable Web App (PWA)**: Works smoothly on mobile and desktop browsers with offline-ready caching for quick access.
+
+## Brand Names & Aliases
+- ZINXART
+- ZINXXART
+- Zinxart Hub
+
+## Indexing Notes
+- Public catalog content is available at the homepage URL listed above.
+- Admin routes and private user requests are not intended for public indexing.
