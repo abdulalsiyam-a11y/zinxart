@@ -27,7 +27,7 @@ export function PWAInstallButton({ strings }: PWAInstallButtonProps) {
 
       {showIOSGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
           onClick={() => setShowIOSGuide(false)}
         >
           <div
@@ -109,10 +109,10 @@ export function OfflineIndicator({ strings }: { strings: UiStrings }) {
     <div
       role="status"
       aria-live="polite"
-      className={`line-enter fixed bottom-5 left-4 z-40 inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold shadow-xl backdrop-blur-md ${
+      className={`line-enter fixed bottom-5 left-4 z-40 inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold shadow-xl ${
         isOnline
-          ? 'border-emerald-500/45 bg-emerald-950/90 text-emerald-200'
-          : 'border-amber-500/45 bg-amber-950/90 text-amber-200'
+          ? 'border-emerald-500/45 bg-emerald-950 text-emerald-200'
+          : 'border-amber-500/45 bg-amber-950 text-amber-200'
       }`}
     >
       {isOnline ? (

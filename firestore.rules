@@ -96,6 +96,25 @@ service cloud.firestore {
         (items.size() == 0 || (items[0] is string && items[0].size() >= 1 && items[0].size() <= 500));
     }
 
+    function isValidVersionHistoryList(items) {
+      return items is list &&
+        items.size() <= 10 &&
+        (
+          items.size() == 0 ||
+          (
+            items[0] is map &&
+            items[0].keys().hasAll(['version', 'dateLabel', 'sizeMb', 'minAndroid', 'notes', 'downloadUrl']) &&
+            items[0].keys().hasOnly(['version', 'dateLabel', 'sizeMb', 'minAndroid', 'notes', 'downloadUrl']) &&
+            items[0].version is string && items[0].version.size() >= 1 && items[0].version.size() <= 32 &&
+            items[0].dateLabel is string && items[0].dateLabel.size() <= 32 &&
+            items[0].sizeMb is number && items[0].sizeMb >= 0 && items[0].sizeMb <= 2048 &&
+            items[0].minAndroid is string && items[0].minAndroid.size() <= 40 &&
+            items[0].notes is string && items[0].notes.size() <= 600 &&
+            items[0].downloadUrl is string && items[0].downloadUrl.size() <= 500
+          )
+        );
+    }
+
     function isValidFolder(data) {
       return data.keys().hasAll([
         'name', 'scope', 'colorTheme', 'description', 'sortOrder', 'ownerId', 'createdAt', 'updatedAt'
@@ -124,9 +143,9 @@ service cloud.firestore {
       data.keys().hasOnly([
         'name', 'packageName', 'version', 'sizeMb', 'minAndroid', 'category',
         'folderId', 'colorTheme', 'summary', 'changelog', 'whatsInside', 'screenshots',
-        'guideText', 'tutorialUrl', 'downloadUrl', 'fileName', 'downloadsCount',
-        'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
-        'updatedAtLabel', 'ownerId', 'createdAt', 'updatedAt'
+        'versionHistory', 'guideText', 'tutorialUrl', 'downloadUrl', 'fileName',
+        'downloadsCount', 'likesCount', 'isPublished', 'isPremium', 'isPinned',
+        'sortOrder', 'updatedAtLabel', 'ownerId', 'createdAt', 'updatedAt'
       ]) &&
       data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
       data.packageName is string && data.packageName.size() >= 3 && data.packageName.size() <= 120 &&
@@ -141,6 +160,7 @@ service cloud.firestore {
       data.changelog is string && data.changelog.size() <= 1000 &&
       isValidWhatsInsideList(data.whatsInside) &&
       isValidScreenshotsList(data.screenshots) &&
+      (!('versionHistory' in data) || isValidVersionHistoryList(data.versionHistory)) &&
       data.guideText is string && data.guideText.size() <= 1500 &&
       data.tutorialUrl is string && data.tutorialUrl.size() <= 500 &&
       data.downloadUrl is string && data.downloadUrl.size() <= 500 &&
@@ -339,9 +359,9 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly([
             'name', 'packageName', 'version', 'sizeMb', 'minAndroid', 'category',
             'folderId', 'colorTheme', 'summary', 'changelog', 'whatsInside', 'screenshots',
-            'guideText', 'tutorialUrl', 'downloadUrl', 'fileName', 'downloadsCount',
-            'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
-            'updatedAtLabel', 'updatedAt'
+            'versionHistory', 'guideText', 'tutorialUrl', 'downloadUrl', 'fileName',
+            'downloadsCount', 'likesCount', 'isPublished', 'isPremium', 'isPinned',
+            'sortOrder', 'updatedAtLabel', 'updatedAt'
           ])
         ) ||
         isValidApkCounterUpdate()

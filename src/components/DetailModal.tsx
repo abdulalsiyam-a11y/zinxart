@@ -10,6 +10,7 @@ import {
   Download,
   ExternalLink,
   Heart,
+  History,
   Image as ImageIcon,
   Lock,
   Maximize2,
@@ -17,6 +18,8 @@ import {
   Package,
   Pin,
   PlayCircle,
+  Smartphone,
+  Sparkles,
   Terminal,
   X,
 } from 'lucide-react';
@@ -37,7 +40,7 @@ interface DetailModalProps {
   isCopied: boolean;
   onCopyPrompt: (prompt: PromptItem) => void;
   onDownloadPrompt: (prompt: PromptItem) => void;
-  onDownloadApk: (apk: ApkItem) => void;
+  onDownloadApk: (apk: ApkItem, override?: { url: string; version: string }) => void;
   onOpenPremium: (target: { id: string; kind: 'apk' | 'prompt'; title: string; category: string }) => void;
   onClose: () => void;
 }
@@ -104,7 +107,7 @@ function ScreenshotGallery({
           type="button"
           onClick={() => setZoomed(true)}
           aria-label={strings.zoomImageBtn}
-          className="cursor-pointer absolute right-2.5 top-2.5 inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/15 bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md hover:bg-black/90"
+          className="cursor-pointer absolute right-2.5 top-2.5 inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/15 bg-black/80 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-black/95"
         >
           <Maximize2 className="h-3 w-3 text-violet-300" aria-hidden="true" />
           <span>{strings.zoomImageBtn}</span>
@@ -118,7 +121,7 @@ function ScreenshotGallery({
                 setActiveIndex((prev) => (prev - 1 + screenshots.length) % screenshots.length)
               }
               aria-label="Previous screenshot"
-              className="cursor-pointer absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white backdrop-blur-md hover:bg-black/90"
+              className="cursor-pointer absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white hover:bg-black/95"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -126,7 +129,7 @@ function ScreenshotGallery({
               type="button"
               onClick={() => setActiveIndex((prev) => (prev + 1) % screenshots.length)}
               aria-label="Next screenshot"
-              className="cursor-pointer absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white backdrop-blur-md hover:bg-black/90"
+              className="cursor-pointer absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/80 text-white hover:bg-black/95"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -161,7 +164,7 @@ function ScreenshotGallery({
 
       {zoomed && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/92 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95 p-4"
           onClick={() => setZoomed(false)}
         >
           <button
@@ -261,7 +264,7 @@ export function DetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
       onClick={onClose}
     >
       <div
@@ -335,6 +338,13 @@ export function DetailModal({
                   <span className="text-shimmer-zinx font-mono font-medium">{formatApkMeta(apk)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
+                  <span className="inline-flex items-center gap-1.5 text-shimmer-zinx-soft">
+                    <Smartphone className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                    <span>{strings.androidRequirementLabel}</span>
+                  </span>
+                  <span className="font-mono font-semibold text-emerald-300">{apk.minAndroid}</span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
                   <span className="text-shimmer-zinx-soft">{strings.apkFileLabel}</span>
                   <span className="text-shimmer-zinx font-mono font-medium truncate max-w-[240px]">
                     {apk.fileName || `${apk.name.toLowerCase().replace(/\s+/g, '-')}.apk`}
@@ -384,12 +394,126 @@ export function DetailModal({
                 strings={strings}
               />
 
-              {apk.changelog && (
-                <div>
-                  <h4 className="text-shimmer-zinx font-display text-sm font-bold">
-                    {strings.releaseNotesHeading}
-                  </h4>
-                  <p className="text-shimmer-zinx-soft mt-1 text-sm leading-relaxed">{apk.changelog}</p>
+              {apk.changelog && (() => {
+                const lines = apk.changelog
+                  .split(/\r?\n/)
+                  .map((l) => l.replace(/^[-•*]\s*/, '').trim())
+                  .filter(Boolean);
+                return (
+                  <div
+                    data-testid="detail-whats-new-section"
+                    className="rounded-xl border border-emerald-500/25 bg-[#07100D] p-4 space-y-2.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.65)]"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-emerald-300">
+                        <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{strings.whatsNewHeading}</span>
+                      </h4>
+                      <span className="font-mono text-[11px] font-semibold text-emerald-300/90">
+                        v{apk.version} · {strings.latestBadge}
+                      </span>
+                    </div>
+                    {lines.length > 1 ? (
+                      <ul className="space-y-1.5">
+                        {lines.map((line, idx) => (
+                          <li key={`${apk.id}-wn-${idx}`} className="flex items-start gap-2 text-xs leading-relaxed text-zinc-200">
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-xs leading-relaxed text-zinc-200 whitespace-pre-wrap">
+                        {apk.changelog}
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {apk.versionHistory && apk.versionHistory.length > 0 && (
+                <div
+                  data-testid="detail-version-history-section"
+                  className="rounded-xl border border-white/10 bg-[#08090C] p-4 space-y-3 shadow-[inset_0_2px_8px_rgba(0,0,0,0.65)]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-amber-300">
+                      <History className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{strings.versionHistoryHeading}</span>
+                    </h4>
+                    <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
+                      {apk.versionHistory.length}
+                    </span>
+                  </div>
+
+                  <div className="relative space-y-2.5 border-l border-white/12 pl-3.5">
+                    {apk.versionHistory.map((ver, idx) => (
+                      <div
+                        key={`${apk.id}-hist-${ver.version}-${idx}`}
+                        className="relative rounded-lg border border-white/[0.08] bg-[#101319] p-3"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-[19px] top-4 h-2.5 w-2.5 rounded-full border-2 border-[#08090C] bg-amber-400/90"
+                        />
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                              <span className="font-mono font-bold text-white">v{ver.version}</span>
+                              {ver.dateLabel && (
+                                <span className="text-[11px] text-zinc-400">{ver.dateLabel}</span>
+                              )}
+                              {ver.sizeMb > 0 && (
+                                <span className="font-mono text-[11px] text-zinc-400">
+                                  · {ver.sizeMb.toFixed(1)} MB
+                                </span>
+                              )}
+                              {ver.minAndroid && (
+                                <span className="font-mono text-[11px] text-emerald-300/90">
+                                  · {ver.minAndroid}
+                                </span>
+                              )}
+                            </div>
+                            {ver.notes && (
+                              <p className="text-xs leading-relaxed text-zinc-300 whitespace-pre-wrap">
+                                {ver.notes}
+                              </p>
+                            )}
+                          </div>
+
+                          {apk.isPremium ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onClose();
+                                onOpenPremium({
+                                  id: apk.id,
+                                  kind: 'apk',
+                                  title: `${apk.name} v${ver.version}`,
+                                  category: apk.category,
+                                });
+                              }}
+                              className="cursor-pointer inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-amber-500/40 bg-[#14110A] px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-[#1E180C]"
+                            >
+                              <Lock className="h-3 w-3" aria-hidden="true" />
+                              <span>{strings.premiumBadge}</span>
+                            </button>
+                          ) : ver.downloadUrl ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onDownloadApk(apk, { url: ver.downloadUrl, version: ver.version })
+                              }
+                              className="cursor-pointer inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-[#191D26] px-3 py-1 text-[11px] font-semibold text-zinc-100 hover:border-amber-400/50 hover:bg-[#232938]"
+                            >
+                              <Download className="h-3 w-3 text-amber-300" aria-hidden="true" />
+                              <span>{strings.downloadOldVersion}</span>
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 

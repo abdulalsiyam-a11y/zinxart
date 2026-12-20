@@ -112,6 +112,13 @@ export interface UiStrings {
   onlineMessage: string;
   premiumLockedPreviewNote: string;
   zoomImageBtn: string;
+  whatsNewHeading: string;
+  androidRequirementLabel: string;
+  versionHistoryHeading: string;
+  latestBadge: string;
+  downloadOldVersion: string;
+  pastVersionsUnit: string;
+  noHistoryNote: string;
 }
 
 const EN_STRINGS: UiStrings = {
@@ -130,12 +137,12 @@ const EN_STRINGS: UiStrings = {
   searchApkPlaceholder: 'Search APKs or features...',
   searchPromptPlaceholder: 'Search prompts...',
   allFolders: 'All Folders',
-  noApkTitle: 'No APK packages uploaded yet',
-  noPromptTitle: 'No prompts published yet',
+  noApkTitle: 'No APK packages available yet',
+  noPromptTitle: 'No prompts available yet',
   noMatchingApkTitle: 'No matching APK packages found',
   noMatchingPromptTitle: 'No matching prompts found',
-  noApkDesc: 'Upload an .apk file above or sign in to the Admin Panel to publish builds, folders, and details.',
-  noPromptDesc: 'Open the Admin Panel to add your first prompt templates and custom folders.',
+  noApkDesc: 'New Android APK packages will appear here soon. Check back shortly or send a request below.',
+  noPromptDesc: 'New AI prompt templates will appear here soon. Check back shortly or send a request below.',
   noMatchDesc: 'Clear your active search or folder filters to view all items.',
   clearFilters: 'Clear Filters',
   openAdminPanel: 'Open Admin Panel',
@@ -179,7 +186,7 @@ const EN_STRINGS: UiStrings = {
   specsLabel: 'Specs',
   apkFileLabel: 'APK File',
   whatsInsideModalHeading: "App Details — What's Inside",
-  noFeaturesYet: 'No feature breakdown added yet. Edit this APK from the Admin Panel to list features inside the app.',
+  noFeaturesYet: 'Feature highlights will be updated soon.',
   releaseNotesHeading: 'Release Notes',
   closeBtn: 'Close',
   whatsappSubtitle: 'Tap the number below to open WhatsApp directly and send your message.',
@@ -189,7 +196,7 @@ const EN_STRINGS: UiStrings = {
   announcementBadge: 'Notice',
   dismissNotice: 'Dismiss notice',
   requestModalTitle: 'Request APK, Prompt or Feedback',
-  requestModalSubtitle: 'Need a specific APK, custom Prompt, or want to share feedback? Send it directly to the Admin.',
+  requestModalSubtitle: 'Need a specific APK, custom Prompt, or want to share feedback? Send us a message here.',
   requestTypeLabel: 'Request Type',
   requestTypeApk: 'APK Request',
   requestTypePrompt: 'Prompt Request',
@@ -203,7 +210,7 @@ const EN_STRINGS: UiStrings = {
   submitRequestBtn: 'Send Request',
   submittingRequest: 'Sending...',
   requestSuccessTitle: 'Request sent successfully!',
-  requestSuccessDesc: 'Your request is saved and visible in the Admin Console.',
+  requestSuccessDesc: 'Your request has been received. Thank you!',
   sendAnotherRequest: 'Send Another',
   requestErrorRequired: 'Please enter both a name and details.',
   screenshotsHeading: 'Preview Screenshots',
@@ -226,6 +233,13 @@ const EN_STRINGS: UiStrings = {
   onlineMessage: 'Back online!',
   premiumLockedPreviewNote: 'Premium file/prompt is protected. Tap WhatsApp below to order & unlock.',
   zoomImageBtn: 'Full View',
+  whatsNewHeading: "What's New",
+  androidRequirementLabel: 'Requires',
+  versionHistoryHeading: 'Version History',
+  latestBadge: 'Latest',
+  downloadOldVersion: 'Download',
+  pastVersionsUnit: 'old versions',
+  noHistoryNote: 'No older versions archived yet.',
 };
 
 const BN_STRINGS: UiStrings = {
@@ -244,12 +258,12 @@ const BN_STRINGS: UiStrings = {
   searchApkPlaceholder: 'APK বা ফিচার খুঁজুন...',
   searchPromptPlaceholder: 'Prompt খুঁজুন...',
   allFolders: 'সব ফোল্ডার',
-  noApkTitle: 'এখনো কোনো APK আপলোড করা হয়নি',
-  noPromptTitle: 'এখনো কোনো Prompt প্রকাশ করা হয়নি',
+  noApkTitle: 'এখনো কোনো APK যুক্ত হয়নি',
+  noPromptTitle: 'এখনো কোনো Prompt যুক্ত হয়নি',
   noMatchingApkTitle: 'কোনো মিলে যাওয়া APK পাওয়া যায়নি',
   noMatchingPromptTitle: 'কোনো মিলে যাওয়া Prompt পাওয়া যায়নি',
-  noApkDesc: 'উপর থেকে .apk ফাইল আপলোড করুন অথবা অ্যাডমিন প্যানেল থেকে নতুন অ্যাপ, ফোল্ডার ও বিবরণ যোগ করুন।',
-  noPromptDesc: 'অ্যাডমিন প্যানেল খুলে আপনার প্রথম Prompt টেমপ্লেট ও ফোল্ডার যোগ করুন।',
+  noApkDesc: 'নতুন Android APK খুব শীঘ্রই এখানে যুক্ত হবে। চাইলে নিচ থেকে পছন্দের অ্যাপের রিকোয়েস্ট পাঠাতে পারেন।',
+  noPromptDesc: 'নতুন AI Prompt খুব শীঘ্রই এখানে যুক্ত হবে। চাইলে নিচ থেকে পছন্দের Prompt রিকোয়েস্ট পাঠাতে পারেন।',
   noMatchDesc: 'সব আইটেম দেখতে চলমান সার্চ বা ফোল্ডার ফিল্টার পরিষ্কার করুন।',
   clearFilters: 'ফিল্টার সরান',
   openAdminPanel: 'অ্যাডমিন প্যানেল খুলুন',
@@ -293,7 +307,7 @@ const BN_STRINGS: UiStrings = {
   specsLabel: 'তথ্য',
   apkFileLabel: 'APK ফাইল',
   whatsInsideModalHeading: 'অ্যাপের বিস্তারিত — ভেতরে যা থাকছে',
-  noFeaturesYet: 'এখনো কোনো ফিচার তালিকা যোগ করা হয়নি। অ্যাডমিন প্যানেল থেকে এডিট করে ফিচার যোগ করতে পারবেন।',
+  noFeaturesYet: 'এই অ্যাপের ফিচার বিবরণ শীঘ্রই আপডেট করা হবে।',
   releaseNotesHeading: 'রিলিজ নোটস',
   closeBtn: 'বন্ধ করুন',
   whatsappSubtitle: 'নিচের নাম্বারে ক্লিক করলেই সরাসরি WhatsApp-এ মেসেজ দেওয়ার পেজ খুলে যাবে।',
@@ -303,7 +317,7 @@ const BN_STRINGS: UiStrings = {
   announcementBadge: 'নোটিশ',
   dismissNotice: 'নোটিশ বন্ধ করুন',
   requestModalTitle: 'নতুন APK, Prompt বা মতামত পাঠান',
-  requestModalSubtitle: 'আপনার পছন্দের কোনো APK, কাস্টম Prompt বা মতামত সরাসরি অ্যাডমিনের কাছে পাঠাতে পারেন।',
+  requestModalSubtitle: 'আপনার পছন্দের কোনো APK, কাস্টম Prompt বা মতামত এখানে লিখে পাঠাতে পারেন।',
   requestTypeLabel: 'ধরন বেছে নিন',
   requestTypeApk: 'APK রিকোয়েস্ট',
   requestTypePrompt: 'Prompt রিকোয়েস্ট',
@@ -317,7 +331,7 @@ const BN_STRINGS: UiStrings = {
   submitRequestBtn: 'রিকোয়েস্ট পাঠান',
   submittingRequest: 'পাঠানো হচ্ছে...',
   requestSuccessTitle: 'রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!',
-  requestSuccessDesc: 'আপনার রিকোয়েস্টটি অ্যাডমিন প্যানেলে সংরক্ষিত হয়েছে।',
+  requestSuccessDesc: 'আপনার রিকোয়েস্টটি সফলভাবে জমা হয়েছে। ধন্যবাদ!',
   sendAnotherRequest: 'আরেকটি পাঠান',
   requestErrorRequired: 'অনুগ্রহ করে নাম এবং বিস্তারিত দুটোই লিখুন।',
   screenshotsHeading: 'স্ক্রিনশট ও প্রিভিউ',
@@ -340,6 +354,13 @@ const BN_STRINGS: UiStrings = {
   onlineMessage: 'আবার অনলাইন!',
   premiumLockedPreviewNote: 'প্রিমিয়াম ফাইল/প্রম্পট লক করা আছে। আনলক করতে নিচের WhatsApp বাটনে ট্যাপ করুন।',
   zoomImageBtn: 'বড় করে দেখুন',
+  whatsNewHeading: 'নতুন কী এসেছে',
+  androidRequirementLabel: 'Android সাপোর্ট',
+  versionHistoryHeading: 'পুরোনো ভার্সন হিস্ট্রি',
+  latestBadge: 'সর্বশেষ',
+  downloadOldVersion: 'ডাউনলোড',
+  pastVersionsUnit: 'টি পুরোনো ভার্সন',
+  noHistoryNote: 'এখনো কোনো পুরোনো ভার্সন যোগ করা হয়নি।',
 };
 
 export function getUiStrings(lang: LanguageCode): UiStrings {

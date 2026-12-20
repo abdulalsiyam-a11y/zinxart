@@ -44,6 +44,15 @@ export interface FolderItem {
   sortOrder: number;
 }
 
+export interface ApkVersionEntry {
+  version: string;
+  dateLabel: string;
+  sizeMb: number;
+  minAndroid: string;
+  notes: string;
+  downloadUrl: string;
+}
+
 export interface ApkItem {
   id: string;
   name: string;
@@ -58,6 +67,7 @@ export interface ApkItem {
   changelog: string;
   whatsInside: string[];
   screenshots?: string[];
+  versionHistory?: ApkVersionEntry[];
   guideText?: string;
   tutorialUrl?: string;
   downloadUrl: string;

@@ -13,12 +13,14 @@ import {
   Eye,
   Folder,
   Heart,
+  History,
   Image as ImageIcon,
   MessageCircle,
   MessageSquarePlus,
   Package,
   Pin,
   Search,
+  Sparkles,
   Terminal,
   X,
 } from 'lucide-react';
@@ -420,15 +422,6 @@ export function WorkspaceSection({
               <MessageSquarePlus className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
               <span className="text-shimmer-zinx">{strings.requestPromptOrApk}</span>
             </button>
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className={`cursor-pointer tap-lively btn-lively-breathe btn-3d min-h-[42px] rounded-xl px-5 py-2 text-xs font-semibold text-white ${
-                isApk ? `${theme.primaryBg} ${theme.primaryHover}` : 'bg-emerald-600 hover:bg-emerald-500'
-              }`}
-            >
-              <span className="text-shimmer-zinx-on-btn">{strings.openAdminPanel}</span>
-            </button>
           </div>
         </div>
       ) : isApk ? (
@@ -442,6 +435,13 @@ export function WorkspaceSection({
             const folderLabel = apk.folderId ? folderNameMap.get(apk.folderId) : undefined;
             const screenshots = apk.screenshots || [];
             const hasGuide = Boolean(apk.guideText || apk.tutorialUrl);
+            const historyCount = apk.versionHistory?.length ?? 0;
+            const firstChangelogLine = apk.changelog
+              ? apk.changelog
+                  .split(/\r?\n/)
+                  .map((l) => l.replace(/^[-•*]\s*/, '').trim())
+                  .find(Boolean) || ''
+              : '';
 
             return (
               <article
@@ -454,7 +454,7 @@ export function WorkspaceSection({
                     '--glow-color': apk.isPremium ? 'rgba(245, 158, 11, 0.30)' : rowColor.glowRgba,
                   } as CSSProperties
                 }
-                className={`line-enter card-3d card-3d-obsidian ambient-card-breathe rounded-2xl border p-5 ${
+                className={`mobile-card-opt line-enter card-3d card-3d-obsidian ambient-card-breathe rounded-2xl border p-5 ${
                   apk.isPremium ? 'border-amber-500/35' : ''
                 }`}
               >
@@ -590,6 +590,22 @@ export function WorkspaceSection({
                   </div>
                 )}
 
+                {firstChangelogLine && (
+                  <button
+                    type="button"
+                    onClick={() => onInspectApk(apk)}
+                    className="mt-3 flex w-full cursor-pointer items-center gap-2 rounded-xl border border-emerald-500/20 bg-[#07100D] px-3 py-2 text-left text-xs text-zinc-200 transition-colors hover:border-emerald-400/45"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                    <span className="shrink-0 font-semibold text-emerald-300">
+                      {strings.whatsNewHeading}:
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-zinc-300">
+                      {firstChangelogLine}
+                    </span>
+                  </button>
+                )}
+
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3.5">
                   <div className="flex flex-wrap items-center gap-3 text-xs">
                     <span className="text-shimmer-zinx-soft font-mono truncate max-w-[170px]">
@@ -609,6 +625,18 @@ export function WorkspaceSection({
                         <BookOpen className="h-3 w-3" aria-hidden="true" />
                         <span>{strings.videoAvailableHint}</span>
                       </span>
+                    )}
+                    {historyCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => onInspectApk(apk)}
+                        className="cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:underline"
+                      >
+                        <History className="h-3 w-3" aria-hidden="true" />
+                        <span>
+                          {historyCount} {strings.pastVersionsUnit}
+                        </span>
+                      </button>
                     )}
                     <button
                       type="button"
@@ -724,7 +752,7 @@ export function WorkspaceSection({
                     '--glow-color': prompt.isPremium ? 'rgba(245, 158, 11, 0.30)' : rowColor.glowRgba,
                   } as CSSProperties
                 }
-                className={`line-enter card-3d card-3d-obsidian ambient-card-breathe flex flex-col justify-between rounded-2xl border p-5 ${
+                className={`mobile-card-opt line-enter card-3d card-3d-obsidian ambient-card-breathe flex flex-col justify-between rounded-2xl border p-5 ${
                   prompt.isPremium ? 'border-amber-500/35' : ''
                 }`}
               >

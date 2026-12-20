@@ -21,6 +21,7 @@ import {
   APK_CATEGORIES,
   ApkCategory,
   ApkItem,
+  ApkVersionEntry,
   DEFAULT_SITE_CONFIG,
   FolderItem,
   PROMPT_CATEGORIES,
@@ -81,6 +82,34 @@ function sanitizeScreenshots(raw: unknown): string[] {
     seen.add(trimmed);
     result.push(trimmed);
     if (result.length >= 4) break;
+  }
+  return result;
+}
+
+function sanitizeVersionHistory(raw: unknown, maskDownloadUrls = false): ApkVersionEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const result: ApkVersionEntry[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue;
+    const obj = entry as Record<string, unknown>;
+    const version = typeof obj.version === 'string' ? obj.version.trim().slice(0, 32) : '';
+    if (!version) continue;
+    let rawUrl = typeof obj.downloadUrl === 'string' ? obj.downloadUrl.trim().slice(0, 500) : '';
+    if (rawUrl && !rawUrl.startsWith('/') && !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawUrl)) {
+      rawUrl = `https://${rawUrl}`;
+    }
+    const safeUrl = !maskDownloadUrls && isSafeDownloadUrl(rawUrl) ? rawUrl : '';
+    const sizeNum = Number(obj.sizeMb);
+    const sizeMb = Number.isFinite(sizeNum) ? Math.max(0, Math.min(2048, sizeNum)) : 0;
+    result.push({
+      version,
+      dateLabel: typeof obj.dateLabel === 'string' ? obj.dateLabel.trim().slice(0, 32) : '',
+      sizeMb,
+      minAndroid: typeof obj.minAndroid === 'string' ? obj.minAndroid.trim().slice(0, 40) : '',
+      notes: typeof obj.notes === 'string' ? obj.notes.trim().slice(0, 600) : '',
+      downloadUrl: safeUrl,
+    });
+    if (result.length >= 10) break;
   }
   return result;
 }
@@ -216,6 +245,7 @@ function docToApk(id: string, raw: Record<string, unknown>): ApkItem {
     changelog: typeof raw.changelog === 'string' ? raw.changelog.trim().slice(0, 1000) : '',
     whatsInside,
     screenshots: sanitizeScreenshots(raw.screenshots),
+    versionHistory: sanitizeVersionHistory(raw.versionHistory, Boolean(raw.isPremium)),
     guideText: typeof raw.guideText === 'string' ? raw.guideText.trim().slice(0, 1500) : '',
     tutorialUrl: sanitizeOptionalHttpUrl(raw.tutorialUrl, 500),
     downloadUrl: typeof raw.downloadUrl === 'string' ? raw.downloadUrl.trim().slice(0, 500) : '',
@@ -643,6 +673,8 @@ export async function saveApkToFirestore(
   const screenshots = sanitizeScreenshots(item.screenshots);
   const tutorialUrl = sanitizeOptionalHttpUrl(item.tutorialUrl, 500);
   const isPremium = Boolean(item.isPremium);
+  const versionHistory = sanitizeVersionHistory(item.versionHistory, false);
+  const publicVersionHistory = sanitizeVersionHistory(item.versionHistory, isPremium);
 
   const clean: ApkItem = {
     id,
@@ -658,6 +690,7 @@ export async function saveApkToFirestore(
     changelog: (item.changelog || '').trim().slice(0, 1000),
     whatsInside,
     screenshots,
+    versionHistory,
     guideText: (item.guideText || '').trim().slice(0, 1500),
     tutorialUrl,
     downloadUrl: rawUrl,
@@ -687,6 +720,7 @@ export async function saveApkToFirestore(
     changelog: clean.changelog,
     whatsInside: clean.whatsInside,
     screenshots: clean.screenshots,
+    versionHistory: publicVersionHistory,
     guideText: clean.guideText,
     tutorialUrl: clean.tutorialUrl,
     downloadUrl: isPremium ? '' : clean.downloadUrl,

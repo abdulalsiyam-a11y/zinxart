@@ -143,21 +143,42 @@
   }
 }
 
+.text-lively-float,
 .motion-gentle .text-lively-float,
 .motion-lively .text-lively-float {
   display: inline-block;
-  animation: textFloatSoft 3.2s ease-in-out infinite;
+  animation: none;
+  transform: none;
 }
 
+/* Static ZINXART avatar-matched violet/lavender/silver text colors — no motion, no shimmer */
+.text-shimmer-zinx,
 .motion-gentle .text-shimmer-zinx,
-.motion-lively .text-shimmer-zinx,
+.motion-lively .text-shimmer-zinx {
+  background-image: linear-gradient(95deg, #c084fc 0%, #a855f7 32%, #e9d5ff 68%, #f8fafc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: none;
+}
+
+.text-shimmer-zinx-soft,
 .motion-gentle .text-shimmer-zinx-soft,
-.motion-lively .text-shimmer-zinx-soft,
+.motion-lively .text-shimmer-zinx-soft {
+  background-image: linear-gradient(95deg, #e9d5ff 0%, #c4b5fd 52%, #e2e8f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: none;
+}
+
+.text-shimmer-zinx-on-btn,
 .motion-gentle .text-shimmer-zinx-on-btn,
 .motion-lively .text-shimmer-zinx-on-btn {
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
+  background-image: linear-gradient(95deg, #ffffff 0%, #f3e8ff 60%, #e9d5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   animation: none;
 }
 
@@ -237,13 +258,20 @@
 /* 3D physical card surface with interactive pointer perspective & specular highlight */
 .card-3d {
   position: relative;
-  transform-style: preserve-3d;
-  will-change: transform;
   transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0, var(--ty, 0px), 0);
   transition:
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 240ms ease,
-    border-color 220ms ease;
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms ease,
+    border-color 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-3d {
+    transform-style: preserve-3d;
+  }
+  .card-3d:hover {
+    will-change: transform;
+  }
 }
 
 .motion-gentle .card-3d:hover,
@@ -387,7 +415,51 @@
 }
 
 .line-enter {
-  animation: lineReveal 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lineReveal 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Mobile & touch GPU optimization — zero lag, locked smooth scrolling */
+@media (max-width: 768px), (hover: none) {
+  .ambient-float,
+  .ambient-sway,
+  .ambient-card-breathe,
+  .ambient-orb,
+  .btn-lively-breathe,
+  .crown-lively,
+  .line-enter {
+    animation: none !important;
+  }
+
+  .card-3d,
+  .card-3d:hover,
+  .tap-lively:hover {
+    transform: none !important;
+    transform-style: flat !important;
+    will-change: auto !important;
+  }
+
+  .card-3d::before,
+  .card-3d-obsidian::after {
+    display: none !important;
+  }
+
+  .card-3d-obsidian {
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.72) !important;
+  }
+
+  .card-3d-obsidian:hover {
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.72) !important;
+  }
+
+  .icon-3d-obsidian,
+  .surface-3d-tray-obsidian {
+    box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  .mobile-card-opt {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 260px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

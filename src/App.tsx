@@ -663,21 +663,26 @@ export default function App() {
     }
   };
 
-  const handleDownloadApk = (apk: ApkItem) => {
+  const handleDownloadApk = (apk: ApkItem, override?: { url: string; version: string }) => {
     if (apk.isPremium) {
       setPremiumTarget({ id: apk.id, kind: 'apk', title: apk.name, category: apk.category });
       return;
     }
-    if (apk.downloadUrl) {
+    const targetUrl = override?.url || apk.downloadUrl;
+    if (targetUrl) {
+      const safeSlug = apk.name.toLowerCase().replace(/\s+/g, '-');
+      const fallbackName = override?.version
+        ? `${safeSlug}-v${override.version}.apk`
+        : apk.fileName || `${safeSlug}.apk`;
       const anchor = document.createElement('a');
-      anchor.href = apk.downloadUrl;
-      anchor.download = apk.fileName || `${apk.name.toLowerCase().replace(/\s+/g, '-')}.apk`;
+      anchor.href = targetUrl;
+      anchor.download = fallbackName;
       document.body.appendChild(anchor);
       anchor.click();
       document.body.removeChild(anchor);
 
       bumpApkDownloadCount(apk.id);
-      notify(`${strings.download}: ${apk.name}`);
+      notify(`${strings.download}: ${apk.name}${override?.version ? ` v${override.version}` : ''}`);
       return;
     }
 
@@ -761,8 +766,10 @@ export default function App() {
     >
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <div
-          className={`ambient-orb absolute -top-40 left-1/2 h-[26rem] w-[42rem] -translate-x-1/2 rounded-full blur-3xl transition-colors duration-500 ${
-            isPromptMode ? 'bg-emerald-600/[0.07]' : 'bg-violet-600/[0.08]'
+          className={`h-[30rem] w-full transition-opacity duration-500 ${
+            isPromptMode
+              ? 'bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.11)_0%,transparent_65%)]'
+              : 'bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.13)_0%,transparent_65%)]'
           }`}
         />
       </div>
@@ -789,7 +796,7 @@ export default function App() {
         {toastMessage && (
           <div
             role="status"
-            className="line-enter fixed right-4 top-16 z-50 inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-[#101218]/95 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_12px_30px_-8px_rgba(139,92,246,0.5)] backdrop-blur-md"
+            className="line-enter fixed right-4 top-16 z-50 inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-[#101218] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_12px_30px_-8px_rgba(139,92,246,0.45)]"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
             <span className="text-shimmer-zinx">{toastMessage}</span>

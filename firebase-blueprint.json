@@ -229,6 +229,10 @@
           "type": "array",
           "description": "Bounded list of screenshot URLs (max 4 items)."
         },
+        "versionHistory": {
+          "type": "array",
+          "description": "Bounded list of archived older APK versions (max 10 items) with version, dateLabel, sizeMb, minAndroid, notes, and downloadUrl (empty when isPremium is true)."
+        },
         "guideText": {
           "type": "string",
           "minLength": 0,

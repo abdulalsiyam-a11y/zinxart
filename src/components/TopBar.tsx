@@ -32,7 +32,7 @@ export function TopBar({
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   return (
-    <header className="border-b border-white/[0.08] bg-[#060709]/95 backdrop-blur-md transition-colors">
+    <header className="border-b border-white/[0.08] bg-[#060709] transition-colors">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3 sm:px-6">
         <button
           type="button"
@@ -87,14 +87,16 @@ export function TopBar({
               {config.promptTabLabel}
             </span>
           </button>
-          <button
-            type="button"
-            onClick={onOpenUploader}
-            className="cursor-pointer tap-lively inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white"
-          >
-            <Upload className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
-            <span className="text-shimmer-zinx-soft">{strings.uploadApkNav}</span>
-          </button>
+          {isAdminSignedIn && (
+            <button
+              type="button"
+              onClick={onOpenUploader}
+              className="cursor-pointer tap-lively inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white"
+            >
+              <Upload className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
+              <span className="text-shimmer-zinx-soft">{strings.uploadApkNav}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenRequest}

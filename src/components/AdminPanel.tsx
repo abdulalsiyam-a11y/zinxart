@@ -1,5 +1,6 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import {
+  Archive,
   Check,
   CheckCircle2,
   Clock,
@@ -8,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Folder,
+  History,
   ImagePlus,
   Inbox,
   LogIn,
@@ -31,6 +33,7 @@ import {
   APK_CATEGORIES,
   ApkCategory,
   ApkItem,
+  ApkVersionEntry,
   FolderItem,
   HubMode,
   MotionLevel,
@@ -169,6 +172,13 @@ export function AdminPanel({
   const [apkTutorialUrl, setApkTutorialUrl] = useState('');
   const [apkScreenshots, setApkScreenshots] = useState<string[]>([]);
   const [apkShotUrlInput, setApkShotUrlInput] = useState('');
+  const [apkVersionHistory, setApkVersionHistory] = useState<ApkVersionEntry[]>([]);
+  const [histVer, setHistVer] = useState('');
+  const [histDate, setHistDate] = useState('');
+  const [histSize, setHistSize] = useState('');
+  const [histAndroid, setHistAndroid] = useState('');
+  const [histUrl, setHistUrl] = useState('');
+  const [histNotes, setHistNotes] = useState('');
   const [apkUrl, setApkUrl] = useState('');
   const [apkFileName, setApkFileName] = useState('');
   const [apkPublished, setApkPublished] = useState(true);
@@ -294,6 +304,13 @@ export function AdminPanel({
     setApkTutorialUrl('');
     setApkScreenshots([]);
     setApkShotUrlInput('');
+    setApkVersionHistory([]);
+    setHistVer('');
+    setHistDate('');
+    setHistSize('');
+    setHistAndroid('');
+    setHistUrl('');
+    setHistNotes('');
     setApkUrl('');
     setApkFileName('');
     setApkPublished(true);
@@ -319,12 +336,80 @@ export function AdminPanel({
     setApkTutorialUrl(apk.tutorialUrl || '');
     setApkScreenshots(apk.screenshots || []);
     setApkShotUrlInput('');
+    setApkVersionHistory(apk.versionHistory ? apk.versionHistory.map((v) => ({ ...v })) : []);
+    setHistVer('');
+    setHistDate('');
+    setHistSize('');
+    setHistAndroid('');
+    setHistUrl('');
+    setHistNotes('');
     setApkUrl(apk.downloadUrl);
     setApkFileName(apk.fileName);
     setApkPublished(apk.isPublished);
     setApkIsPremium(Boolean(apk.isPremium));
     setApkIsPinned(Boolean(apk.isPinned));
     setApkOrder(String(apk.sortOrder));
+  };
+
+  const handleArchiveCurrentVersion = () => {
+    const cleanVer = apkVer.trim();
+    if (!cleanVer) {
+      showError('Enter the current version before archiving.');
+      return;
+    }
+    if (apkVersionHistory.length >= 10) {
+      showError('Maximum 10 older versions allowed in history.');
+      return;
+    }
+    const todayLabel = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const snapshot: ApkVersionEntry = {
+      version: cleanVer.slice(0, 32),
+      dateLabel: todayLabel.slice(0, 32),
+      sizeMb: Math.max(0, Number.parseFloat(apkSize) || 0),
+      minAndroid: (apkAndroid.trim() || 'Android 10+').slice(0, 40),
+      notes: apkChangelog.trim().slice(0, 600),
+      downloadUrl: apkUrl.trim().slice(0, 500),
+    };
+    setApkVersionHistory((prev) => [snapshot, ...prev].slice(0, 10));
+    setApkChangelog('');
+    showToast(`Archived v${cleanVer} to Version History. Now enter the new version and What's New.`);
+  };
+
+  const handleAddVersionHistoryEntry = () => {
+    const cleanVer = histVer.trim();
+    if (!cleanVer) {
+      showError('Older version number is required (e.g. 1.2.0).');
+      return;
+    }
+    if (apkVersionHistory.length >= 10) {
+      showError('Maximum 10 older versions allowed in history.');
+      return;
+    }
+    const fallbackDate = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const entry: ApkVersionEntry = {
+      version: cleanVer.slice(0, 32),
+      dateLabel: (histDate.trim() || fallbackDate).slice(0, 32),
+      sizeMb: Math.max(0, Number.parseFloat(histSize) || 0),
+      minAndroid: (histAndroid.trim() || apkAndroid.trim() || 'Android 10+').slice(0, 40),
+      notes: histNotes.trim().slice(0, 600),
+      downloadUrl: histUrl.trim().slice(0, 500),
+    };
+    setApkVersionHistory((prev) => [entry, ...prev].slice(0, 10));
+    setHistVer('');
+    setHistDate('');
+    setHistSize('');
+    setHistAndroid('');
+    setHistUrl('');
+    setHistNotes('');
+    showToast(`Added v${cleanVer} to Version History.`);
   };
 
   const resetPromptForm = () => {
@@ -520,6 +605,7 @@ export function AdminPanel({
         changelog: apkChangelog.trim(),
         whatsInside: parsedInside,
         screenshots: apkScreenshots,
+        versionHistory: apkVersionHistory,
         guideText: apkGuideText.trim(),
         tutorialUrl: apkTutorialUrl.trim(),
         downloadUrl: apkUrl.trim(),
@@ -607,7 +693,7 @@ export function AdminPanel({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6"
       onClick={onClose}
     >
       <div
@@ -1609,7 +1695,7 @@ export function AdminPanel({
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <input
                         type="text"
                         placeholder="Custom Download URL (auto-filled on file upload)"
@@ -1625,13 +1711,171 @@ export function AdminPanel({
                         onChange={(e) => setApkTutorialUrl(e.target.value)}
                         className={`${inputClass} font-mono`}
                       />
-                      <input
-                        type="text"
-                        placeholder="Release Notes"
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label
+                          htmlFor="apk-whats-new-textarea"
+                          className="text-xs font-semibold text-emerald-300"
+                        >
+                          What&apos;s New / Release Notes (one change per line)
+                        </label>
+                        {editingApkId && (
+                          <button
+                            type="button"
+                            onClick={handleArchiveCurrentVersion}
+                            data-testid="archive-current-version-btn"
+                            className="cursor-pointer inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-950/40 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-900/50"
+                          >
+                            <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Archive v{apkVer || 'current'} → History</span>
+                          </button>
+                        )}
+                      </div>
+                      <textarea
+                        id="apk-whats-new-textarea"
+                        rows={3}
+                        placeholder={"Added dark mode widgets\nFixed login crash on Android 14\nFaster export speed"}
                         value={apkChangelog}
                         onChange={(e) => setApkChangelog(e.target.value)}
-                        className={inputClass}
+                        className="w-full rounded-xl border border-emerald-500/25 bg-[#08090C] p-3 text-xs text-emerald-100 placeholder:text-zinc-500 focus:border-emerald-500/70 focus:outline-none"
                       />
+                    </div>
+
+                    <div
+                      data-testid="admin-version-history-section"
+                      className="rounded-xl border border-white/10 bg-[#08090C] p-3.5 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
+                          <History className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                          <span>Version History ({apkVersionHistory.length}/10 older versions)</span>
+                        </span>
+                        <span className="text-[11px] text-zinc-400">
+                          {apkIsPremium
+                            ? 'Premium ON: older download links stay hidden from visitors'
+                            : 'Shown inside Preview modal with direct download buttons'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        <input
+                          type="text"
+                          placeholder="Version (e.g. 1.2.0)"
+                          aria-label="Older version number"
+                          value={histVer}
+                          onChange={(e) => setHistVer(e.target.value)}
+                          className={`${inputClass} font-mono`}
+                        />
+                        <input
+                          type="text"
+                          placeholder="Date (e.g. Dec 2026)"
+                          aria-label="Older version date"
+                          value={histDate}
+                          onChange={(e) => setHistDate(e.target.value)}
+                          className={inputClass}
+                        />
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          placeholder="Size MB"
+                          aria-label="Older version size in MB"
+                          value={histSize}
+                          onChange={(e) => setHistSize(e.target.value)}
+                          className={`${inputClass} font-mono`}
+                        />
+                        <input
+                          type="text"
+                          placeholder="Android (e.g. 9+)"
+                          aria-label="Older version minimum Android"
+                          value={histAndroid}
+                          onChange={(e) => setHistAndroid(e.target.value)}
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          placeholder="Download URL for this older version (https://...)"
+                          aria-label="Older version download URL"
+                          value={histUrl}
+                          onChange={(e) => setHistUrl(e.target.value)}
+                          className={`${inputClass} font-mono`}
+                        />
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Short changelog note"
+                            aria-label="Older version notes"
+                            value={histNotes}
+                            onChange={(e) => setHistNotes(e.target.value)}
+                            className={`${inputClass} flex-1`}
+                          />
+                          <button
+                            type="button"
+                            onClick={handleAddVersionHistoryEntry}
+                            data-testid="add-version-history-btn"
+                            className="cursor-pointer min-h-[40px] shrink-0 rounded-xl border border-amber-500/40 bg-amber-950/50 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-900/60"
+                          >
+                            + Add
+                          </button>
+                        </div>
+                      </div>
+
+                      {apkVersionHistory.length > 0 && (
+                        <div className="space-y-2 pt-1">
+                          {apkVersionHistory.map((ver, idx) => (
+                            <div
+                              key={`hist-${ver.version}-${idx}`}
+                              className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-white/10 bg-[#10131A] p-2.5 text-xs"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <p className="font-mono font-semibold text-amber-300">
+                                  v{ver.version}
+                                  {ver.dateLabel && (
+                                    <span className="ml-2 font-sans font-normal text-zinc-400">
+                                      {ver.dateLabel}
+                                    </span>
+                                  )}
+                                  {ver.sizeMb > 0 && (
+                                    <span className="ml-2 font-normal text-zinc-400">
+                                      · {ver.sizeMb.toFixed(1)} MB
+                                    </span>
+                                  )}
+                                  {ver.minAndroid && (
+                                    <span className="ml-2 font-normal text-zinc-400">
+                                      · {ver.minAndroid}
+                                    </span>
+                                  )}
+                                </p>
+                                {ver.notes && (
+                                  <p className="mt-0.5 text-[11px] text-zinc-300 line-clamp-2">
+                                    {ver.notes}
+                                  </p>
+                                )}
+                                {ver.downloadUrl && (
+                                  <p className="mt-0.5 truncate font-mono text-[10px] text-sky-300/80">
+                                    {ver.downloadUrl}
+                                  </p>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setApkVersionHistory((prev) => prev.filter((_, i) => i !== idx))
+                                }
+                                aria-label={`Remove version ${ver.version}`}
+                                className="cursor-pointer rounded-lg border border-rose-500/30 bg-rose-950/40 p-1.5 text-rose-300 hover:bg-rose-900/60"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="rounded-xl border border-white/10 bg-[#08090C] p-3.5 space-y-3">
@@ -1777,7 +2021,7 @@ export function AdminPanel({
                                 </span>
                               </p>
                               <p className="text-shimmer-zinx-soft text-xs truncate">
-                                {apk.downloadsCount ?? 0} downloads · {apk.likesCount ?? 0} likes · {apk.whatsInside.length} inside · {(apk.screenshots || []).length} shots · {apk.isPublished ? 'Published' : 'Hidden Draft'}
+                                {apk.downloadsCount ?? 0} downloads · {apk.likesCount ?? 0} likes · {apk.minAndroid} · {(apk.versionHistory || []).length > 0 ? `${(apk.versionHistory || []).length} old vers · ` : ''}{apk.whatsInside.length} inside · {(apk.screenshots || []).length} shots · {apk.isPublished ? 'Published' : 'Hidden Draft'}
                               </p>
                             </div>
                             <div className="flex items-center gap-2">
