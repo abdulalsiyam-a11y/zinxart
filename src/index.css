@@ -150,33 +150,15 @@
 }
 
 .motion-gentle .text-shimmer-zinx,
-.motion-lively .text-shimmer-zinx {
-  background: linear-gradient(100deg, #ffffff 0%, #ddd6fe 25%, #a78bfa 50%, #ddd6fe 75%, #ffffff 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  animation: shimmerSweep 3.4s linear infinite;
-}
-
+.motion-lively .text-shimmer-zinx,
 .motion-gentle .text-shimmer-zinx-soft,
-.motion-lively .text-shimmer-zinx-soft {
-  background: linear-gradient(100deg, #e4e4e7 0%, #ddd6fe 25%, #c4b5fd 50%, #ddd6fe 75%, #ffffff 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  animation: shimmerSweep 4s linear infinite;
-}
-
+.motion-lively .text-shimmer-zinx-soft,
 .motion-gentle .text-shimmer-zinx-on-btn,
 .motion-lively .text-shimmer-zinx-on-btn {
-  background: linear-gradient(100deg, #ffffff 0%, #ede9fe 30%, #ffffff 50%, #ddd6fe 75%, #ffffff 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  animation: shimmerSweep 3s linear infinite;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  animation: none;
 }
 
 @keyframes uploadBarShimmer {
