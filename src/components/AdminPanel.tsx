@@ -1777,7 +1777,7 @@ export function AdminPanel({
                                 </span>
                               </p>
                               <p className="text-shimmer-zinx-soft text-xs truncate">
-                                {apk.whatsInside.length} inside · {(apk.screenshots || []).length} shots · {apk.isPublished ? 'Published' : 'Hidden Draft'}
+                                {apk.downloadsCount ?? 0} downloads · {apk.likesCount ?? 0} likes · {apk.whatsInside.length} inside · {(apk.screenshots || []).length} shots · {apk.isPublished ? 'Published' : 'Hidden Draft'}
                               </p>
                             </div>
                             <div className="flex items-center gap-2">
@@ -2167,7 +2167,7 @@ export function AdminPanel({
                                 </span>
                               </p>
                               <p className="text-shimmer-zinx-soft text-xs truncate">
-                                {p.category} · {p.modelTarget} · {(p.screenshots || []).length} shots · {p.isPublished ? 'Published' : 'Hidden Draft'}
+                                {p.copiesCount ?? 0} copies · {p.likesCount ?? 0} likes · {p.category} · {p.modelTarget} · {(p.screenshots || []).length} shots · {p.isPublished ? 'Published' : 'Hidden Draft'}
                               </p>
                             </div>
                             <div className="flex items-center gap-2">

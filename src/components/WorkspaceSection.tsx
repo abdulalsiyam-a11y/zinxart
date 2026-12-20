@@ -87,7 +87,7 @@ interface WorkspaceSectionProps {
   onDownloadApk: (apk: ApkItem) => void;
   onInspectPrompt: (prompt: PromptItem) => void;
   onToggleLike: (kind: 'apk' | 'prompt', id: string) => void;
-  onOpenPremium: (target: { kind: 'apk' | 'prompt'; title: string; category: string }) => void;
+  onOpenPremium: (target: { id: string; kind: 'apk' | 'prompt'; title: string; category: string }) => void;
   onClearFilters: () => void;
   onOpenRequest: () => void;
   onOpenAdmin: () => void;
@@ -645,7 +645,7 @@ export function WorkspaceSection({
                       <button
                         type="button"
                         onClick={() =>
-                          onOpenPremium({ kind: 'apk', title: apk.name, category: apk.category })
+                          onOpenPremium({ id: apk.id, kind: 'apk', title: apk.name, category: apk.category })
                         }
                         className="cursor-pointer tap-lively btn-lively-breathe btn-3d inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-amber-400/50 bg-[#14110A] px-4 py-2 text-xs font-bold text-amber-400 hover:border-amber-300/80 hover:bg-[#1C170D] whitespace-nowrap"
                       >
@@ -878,7 +878,7 @@ export function WorkspaceSection({
                       <button
                         type="button"
                         onClick={() =>
-                          onOpenPremium({ kind: 'prompt', title: prompt.title, category: prompt.category })
+                          onOpenPremium({ id: prompt.id, kind: 'prompt', title: prompt.title, category: prompt.category })
                         }
                         className="cursor-pointer tap-lively btn-lively-breathe btn-3d flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-[#14110A] px-3 py-2 text-xs font-bold text-amber-400 hover:border-amber-300/80 hover:bg-[#1C170D] whitespace-nowrap"
                       >

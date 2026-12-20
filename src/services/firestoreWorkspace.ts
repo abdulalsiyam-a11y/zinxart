@@ -6,6 +6,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   limit,
   onSnapshot,
   query,
@@ -1013,3 +1014,56 @@ export async function clearFirestoreTarget(
     handleFirestoreError(error, OperationType.DELETE, target);
   }
 }
+
+export async function incrementApkDownloadInFirestore(apkId: string): Promise<void> {
+  const id = sanitizeFirestoreId(apkId, 'apk');
+  const path = `apks/${id}`;
+  try {
+    await updateDoc(doc(db, 'apks', id), {
+      downloadsCount: increment(1),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function adjustApkLikesInFirestore(apkId: string, delta: 1 | -1): Promise<void> {
+  const id = sanitizeFirestoreId(apkId, 'apk');
+  const path = `apks/${id}`;
+  try {
+    await updateDoc(doc(db, 'apks', id), {
+      likesCount: increment(delta),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function incrementPromptCopyInFirestore(promptId: string): Promise<void> {
+  const id = sanitizeFirestoreId(promptId, 'prompt');
+  const path = `prompts/${id}`;
+  try {
+    await updateDoc(doc(db, 'prompts', id), {
+      copiesCount: increment(1),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function adjustPromptLikesInFirestore(promptId: string, delta: 1 | -1): Promise<void> {
+  const id = sanitizeFirestoreId(promptId, 'prompt');
+  const path = `prompts/${id}`;
+  try {
+    await updateDoc(doc(db, 'prompts', id), {
+      likesCount: increment(delta),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+

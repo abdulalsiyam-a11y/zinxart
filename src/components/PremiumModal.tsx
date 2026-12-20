@@ -4,6 +4,7 @@ import { SiteConfig, buildWhatsappOrderUrl } from '../utils/catalog';
 import { UiStrings } from '../utils/i18n';
 
 export interface PremiumTarget {
+  id: string;
   kind: 'apk' | 'prompt';
   title: string;
   category: string;
@@ -13,10 +14,17 @@ interface PremiumModalProps {
   target: PremiumTarget | null;
   config: SiteConfig;
   strings: UiStrings;
+  onWhatsappClick?: (target: PremiumTarget) => void;
   onClose: () => void;
 }
 
-export function PremiumModal({ target, config, strings, onClose }: PremiumModalProps) {
+export function PremiumModal({
+  target,
+  config,
+  strings,
+  onWhatsappClick,
+  onClose,
+}: PremiumModalProps) {
   const [copiedNum, setCopiedNum] = useState(false);
 
   useEffect(() => {
@@ -96,6 +104,7 @@ export function PremiumModal({ target, config, strings, onClose }: PremiumModalP
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => onWhatsappClick?.(target)}
             data-testid="premium-whatsapp-link"
             className="tap-lively btn-lively-breathe btn-3d mt-2 flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-3 text-white hover:from-emerald-500 hover:to-emerald-400"
           >

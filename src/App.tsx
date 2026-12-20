@@ -13,6 +13,8 @@ import { TopModeSwitcher } from './components/TopModeSwitcher';
 import { WorkspaceSection } from './components/WorkspaceSection';
 import { auth, formatFirebaseAuthError, googleProvider } from './firebase';
 import {
+  adjustApkLikesInFirestore,
+  adjustPromptLikesInFirestore,
   checkIsFirebaseAdmin,
   clearFirestoreTarget,
   createRequestInFirestore,
@@ -20,6 +22,8 @@ import {
   deleteFolderFromFirestore,
   deletePromptFromFirestore,
   deleteRequestFromFirestore,
+  incrementApkDownloadInFirestore,
+  incrementPromptCopyInFirestore,
   saveApkToFirestore,
   saveFolderToFirestore,
   savePromptToFirestore,
@@ -445,11 +449,7 @@ export default function App() {
           ? { ...prev, likesCount: Math.max(0, (prev.likesCount ?? 0) + delta) }
           : prev
       );
-      void fetch(`/api/apks/${encodeURIComponent(id)}/like`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ delta }),
-      }).catch(() => {});
+      void adjustApkLikesInFirestore(id, delta).catch(() => {});
     } else {
       setPrompts((prev) =>
         prev.map((p) => (p.id === id ? { ...p, likesCount: Math.max(0, (p.likesCount ?? 0) + delta) } : p))
@@ -459,11 +459,7 @@ export default function App() {
           ? { ...prev, likesCount: Math.max(0, (prev.likesCount ?? 0) + delta) }
           : prev
       );
-      void fetch(`/api/prompts/${encodeURIComponent(id)}/like`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ delta }),
-      }).catch(() => {});
+      void adjustPromptLikesInFirestore(id, delta).catch(() => {});
     }
   };
 
@@ -638,9 +634,38 @@ export default function App() {
     });
   };
 
+  const bumpApkDownloadCount = (apkId: string) => {
+    setApks((prev) =>
+      prev.map((a) => (a.id === apkId ? { ...a, downloadsCount: (a.downloadsCount ?? 0) + 1 } : a))
+    );
+    setSelectedApk((prev) =>
+      prev && prev.id === apkId ? { ...prev, downloadsCount: (prev.downloadsCount ?? 0) + 1 } : prev
+    );
+    void incrementApkDownloadInFirestore(apkId).catch(() => {});
+  };
+
+  const bumpPromptCopyCount = (promptId: string) => {
+    setPrompts((prev) =>
+      prev.map((p) => (p.id === promptId ? { ...p, copiesCount: (p.copiesCount ?? 0) + 1 } : p))
+    );
+    setSelectedPrompt((prev) =>
+      prev && prev.id === promptId ? { ...prev, copiesCount: (prev.copiesCount ?? 0) + 1 } : prev
+    );
+    void incrementPromptCopyInFirestore(promptId).catch(() => {});
+  };
+
+  const handlePremiumWhatsappClick = (target: PremiumTarget) => {
+    if (!target.id) return;
+    if (target.kind === 'apk') {
+      bumpApkDownloadCount(target.id);
+    } else {
+      bumpPromptCopyCount(target.id);
+    }
+  };
+
   const handleDownloadApk = (apk: ApkItem) => {
     if (apk.isPremium) {
-      setPremiumTarget({ kind: 'apk', title: apk.name, category: apk.category });
+      setPremiumTarget({ id: apk.id, kind: 'apk', title: apk.name, category: apk.category });
       return;
     }
     if (apk.downloadUrl) {
@@ -651,16 +676,7 @@ export default function App() {
       anchor.click();
       document.body.removeChild(anchor);
 
-      setApks((prev) =>
-        prev.map((a) => (a.id === apk.id ? { ...a, downloadsCount: (a.downloadsCount ?? 0) + 1 } : a))
-      );
-      setSelectedApk((prev) =>
-        prev && prev.id === apk.id ? { ...prev, downloadsCount: (prev.downloadsCount ?? 0) + 1 } : prev
-      );
-      void fetch(`/api/apks/${encodeURIComponent(apk.id)}/download`, {
-        method: 'POST',
-      }).catch(() => {});
-
+      bumpApkDownloadCount(apk.id);
       notify(`${strings.download}: ${apk.name}`);
       return;
     }
@@ -670,7 +686,7 @@ export default function App() {
 
   const handleCopyPrompt = async (prompt: PromptItem) => {
     if (prompt.isPremium) {
-      setPremiumTarget({ kind: 'prompt', title: prompt.title, category: prompt.category });
+      setPremiumTarget({ id: prompt.id, kind: 'prompt', title: prompt.title, category: prompt.category });
       return;
     }
     try {
@@ -681,15 +697,7 @@ export default function App() {
       // Clipboard API fallback
     }
     setCopiedPromptId(prompt.id);
-    setPrompts((prev) =>
-      prev.map((p) => (p.id === prompt.id ? { ...p, copiesCount: (p.copiesCount ?? 0) + 1 } : p))
-    );
-    setSelectedPrompt((prev) =>
-      prev && prev.id === prompt.id ? { ...prev, copiesCount: (prev.copiesCount ?? 0) + 1 } : prev
-    );
-    void fetch(`/api/prompts/${encodeURIComponent(prompt.id)}/copy`, {
-      method: 'POST',
-    }).catch(() => {});
+    bumpPromptCopyCount(prompt.id);
     window.setTimeout(() => {
       setCopiedPromptId((cur) => (cur === prompt.id ? null : cur));
     }, 2000);
@@ -697,7 +705,7 @@ export default function App() {
 
   const handleDownloadPrompt = (prompt: PromptItem) => {
     if (prompt.isPremium) {
-      setPremiumTarget({ kind: 'prompt', title: prompt.title, category: prompt.category });
+      setPremiumTarget({ id: prompt.id, kind: 'prompt', title: prompt.title, category: prompt.category });
       return;
     }
     const { filename, content } = buildPromptDownloadFile(prompt);
@@ -711,22 +719,13 @@ export default function App() {
     document.body.removeChild(anchor);
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    setPrompts((prev) =>
-      prev.map((p) => (p.id === prompt.id ? { ...p, copiesCount: (p.copiesCount ?? 0) + 1 } : p))
-    );
-    setSelectedPrompt((prev) =>
-      prev && prev.id === prompt.id ? { ...prev, copiesCount: (prev.copiesCount ?? 0) + 1 } : prev
-    );
-    void fetch(`/api/prompts/${encodeURIComponent(prompt.id)}/copy`, {
-      method: 'POST',
-    }).catch(() => {});
-
+    bumpPromptCopyCount(prompt.id);
     notify(`${strings.download}: ${filename}`);
   };
 
   const handleCopyApkLink = async (apk: ApkItem) => {
     if (apk.isPremium) {
-      setPremiumTarget({ kind: 'apk', title: apk.name, category: apk.category });
+      setPremiumTarget({ id: apk.id, kind: 'apk', title: apk.name, category: apk.category });
       return;
     }
     const shareTarget = apk.downloadUrl
@@ -931,6 +930,7 @@ export default function App() {
         target={premiumTarget}
         config={config}
         strings={strings}
+        onWhatsappClick={handlePremiumWhatsappClick}
         onClose={() => setPremiumTarget(null)}
       />
 

@@ -38,7 +38,7 @@ interface DetailModalProps {
   onCopyPrompt: (prompt: PromptItem) => void;
   onDownloadPrompt: (prompt: PromptItem) => void;
   onDownloadApk: (apk: ApkItem) => void;
-  onOpenPremium: (target: { kind: 'apk' | 'prompt'; title: string; category: string }) => void;
+  onOpenPremium: (target: { id: string; kind: 'apk' | 'prompt'; title: string; category: string }) => void;
   onClose: () => void;
 }
 
@@ -414,7 +414,7 @@ export function DetailModal({
                   type="button"
                   onClick={() => {
                     onClose();
-                    onOpenPremium({ kind: 'apk', title: apk.name, category: apk.category });
+                    onOpenPremium({ id: apk.id, kind: 'apk', title: apk.name, category: apk.category });
                   }}
                   className="cursor-pointer tap-lively btn-3d inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-400/50 bg-[#14110A] px-5 py-2 text-xs font-bold text-amber-400 hover:border-amber-300/80 hover:bg-[#1C170D]"
                 >
@@ -546,7 +546,7 @@ export function DetailModal({
                     type="button"
                     onClick={() => {
                       onClose();
-                      onOpenPremium({ kind: 'prompt', title: prompt.title, category: prompt.category });
+                      onOpenPremium({ id: prompt.id, kind: 'prompt', title: prompt.title, category: prompt.category });
                     }}
                     className="cursor-pointer tap-lively btn-3d inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-400/50 bg-[#14110A] px-5 py-2 text-xs font-bold text-amber-400 hover:border-amber-300/80 hover:bg-[#1C170D]"
                   >

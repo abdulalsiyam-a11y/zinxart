@@ -275,6 +275,50 @@ service cloud.firestore {
       allow delete: if isValidId(folderId) && isAdmin();
     }
 
+    function isValidApkCounterUpdate() {
+      let changed = incoming().diff(existing()).affectedKeys();
+      return existing().isPublished == true &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            changed.hasOnly(['downloadsCount', 'updatedAt']) &&
+            incoming().downloadsCount is number &&
+            incoming().downloadsCount == existing().downloadsCount + 1
+          ) ||
+          (
+            changed.hasOnly(['likesCount', 'updatedAt']) &&
+            incoming().likesCount is number &&
+            incoming().likesCount >= 0 &&
+            (
+              incoming().likesCount == existing().likesCount + 1 ||
+              incoming().likesCount == existing().likesCount - 1
+            )
+          )
+        );
+    }
+
+    function isValidPromptCounterUpdate() {
+      let changed = incoming().diff(existing()).affectedKeys();
+      return existing().isPublished == true &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            changed.hasOnly(['copiesCount', 'updatedAt']) &&
+            incoming().copiesCount is number &&
+            incoming().copiesCount == existing().copiesCount + 1
+          ) ||
+          (
+            changed.hasOnly(['likesCount', 'updatedAt']) &&
+            incoming().likesCount is number &&
+            incoming().likesCount >= 0 &&
+            (
+              incoming().likesCount == existing().likesCount + 1 ||
+              incoming().likesCount == existing().likesCount - 1
+            )
+          )
+        );
+    }
+
     // APK Packages Collection
     match /apks/{apkId} {
       allow get: if isValidId(apkId) && (isAdmin() || (resource != null && existing().isPublished == true));
@@ -285,19 +329,23 @@ service cloud.firestore {
         incoming().ownerId == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
-      allow update: if isValidId(apkId) &&
-        isAdmin() &&
-        isValidApkPackage(incoming()) &&
-        incoming().ownerId == existing().ownerId &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'name', 'packageName', 'version', 'sizeMb', 'minAndroid', 'category',
-          'folderId', 'colorTheme', 'summary', 'changelog', 'whatsInside', 'screenshots',
-          'guideText', 'tutorialUrl', 'downloadUrl', 'fileName', 'downloadsCount',
-          'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
-          'updatedAtLabel', 'updatedAt'
-        ]);
+      allow update: if isValidId(apkId) && (
+        (
+          isAdmin() &&
+          isValidApkPackage(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'packageName', 'version', 'sizeMb', 'minAndroid', 'category',
+            'folderId', 'colorTheme', 'summary', 'changelog', 'whatsInside', 'screenshots',
+            'guideText', 'tutorialUrl', 'downloadUrl', 'fileName', 'downloadsCount',
+            'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
+            'updatedAtLabel', 'updatedAt'
+          ])
+        ) ||
+        isValidApkCounterUpdate()
+      );
       allow delete: if isValidId(apkId) && isAdmin();
     }
 
@@ -329,18 +377,22 @@ service cloud.firestore {
         incoming().ownerId == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
-      allow update: if isValidId(promptId) &&
-        isAdmin() &&
-        isValidPromptTemplate(incoming()) &&
-        incoming().ownerId == existing().ownerId &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'category', 'folderId', 'modelTarget', 'colorTheme', 'summary',
-          'promptText', 'screenshots', 'guideText', 'tutorialUrl', 'copiesCount',
-          'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
-          'updatedAtLabel', 'updatedAt'
-        ]);
+      allow update: if isValidId(promptId) && (
+        (
+          isAdmin() &&
+          isValidPromptTemplate(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'folderId', 'modelTarget', 'colorTheme', 'summary',
+            'promptText', 'screenshots', 'guideText', 'tutorialUrl', 'copiesCount',
+            'likesCount', 'isPublished', 'isPremium', 'isPinned', 'sortOrder',
+            'updatedAtLabel', 'updatedAt'
+          ])
+        ) ||
+        isValidPromptCounterUpdate()
+      );
       allow delete: if isValidId(promptId) && isAdmin();
     }
 
